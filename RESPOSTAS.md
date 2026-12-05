@@ -722,3 +722,37 @@ Saldo, reserva, estado da participação e decisão final são gravados no mesmo
 A injeção de falhas tem um marcador durável para não repetir a queda a cada reinício.
 Nos testes unitários o encerramento é substituído por uma função controlada; os cenários
 com quedas reais do processo serão executados na etapa de recuperação do roteiro.
+
+
+## Parte C — Coordenadora, decisão e recuperação
+
+1. **Decisão antes da entrega.** Se a coordenadora enviasse COMMIT antes de gravá-lo, um
+   participante poderia aplicar a operação e a coordenadora cair sem lembrar da decisão.
+   Na recuperação, ela presumiria ABORT e deixaria os dois lados com decisões incompatíveis.
+   Gravar primeiro garante que o reinício preserve a decisão que os participantes receberam.
+
+2. **Aborto presumido.** Uma transação que ficou PREPARANDO não recebeu uma decisão final.
+   Como nenhum COMMIT pode ser comunicado antes da gravação durável, é seguro decidir ABORT
+   ao recuperar essa fase. Presumir COMMIT seria inseguro: algum participante pode ter votado
+   NAO ou nem ter preparado a operação. O raciocínio depende de preservar o disco da coordenadora;
+   perder seu histórico não equivale a uma queda com recuperação pelo volume.
+
+3. **Coordenadora também participante.** Não há impedimento. Os papéis são separados: a
+   coordenadora guarda a decisão e o participante guarda a promessa e aplica saldo/reserva.
+   As chamadas HTTP acontecem sem segurar o bloqueio do banco; assim uma agência consegue
+   atender o próprio preparo e decisão em outra thread. O teste em containers inclui origem
+   na agência 0 e crédito na líder 2. Quando as duas contas estão na mesma agência, as chaves
+   `txId:DEBITO` e `txId:CREDITO` distinguem os papéis e a decisão é aplicada numa única escrita.
+
+4. **Garantia e custo.** No Sprint 2, a origem podia ser debitada sem que o crédito fosse
+   publicado ou aplicado. O 2PC registra uma decisão única e durável: todas as operações
+   preparadas devem aplicar COMMIT ou liberar suas reservas no ABORT. A entrega pode demorar,
+   então uma consulta durante a recuperação ainda pode observar efeitos pendentes. O custo
+   são duas fases de comunicação, gravações em disco, reservas e dependência da coordenadora.
+   Se ela estiver indisponível, os participantes preparados podem bloquear, reduzindo disponibilidade.
+
+Na API, 200 informa COMMIT e 422 informa ABORT. Uma falha de conexão não permite afirmar
+que nada foi aplicado: o COMMIT pode já estar em disco. A mensagem orienta consultar os saldos
+antes de repetir. A transferência pública continua exigindo JWT e autorização sobre a origem.
+O Flutter recebeu somente o ajuste necessário de prazo e mensagem de resultado incerto;
+as alterações que já estavam pendentes no aplicativo foram preservadas.

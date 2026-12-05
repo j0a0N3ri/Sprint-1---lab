@@ -1,6 +1,7 @@
 package br.edu.iceibank.agencia.service;
 
 import br.edu.iceibank.agencia.model.Conta;
+import br.edu.iceibank.agencia.model.Coordenacao;
 import br.edu.iceibank.agencia.model.Participacao;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -20,13 +21,13 @@ public class EstadoDuravel {
     private final Path caminho;
     private final ObjectMapper json = JsonMapper.builder().build();
     final Map<Integer, Conta> contas = new LinkedHashMap<>();
-    final Map<String, Map<String, Object>> coordenacoes = new LinkedHashMap<>();
+    final Map<String, Coordenacao> coordenacoes = new LinkedHashMap<>();
     final Map<String, Participacao> participacoes = new LinkedHashMap<>();
     // Lembra ABORT mesmo se a decisao chegar antes do pedido de preparar.
     final Map<String, String> decisoesParticipante = new LinkedHashMap<>();
 
     public record Dados(Map<Integer, Conta> contas,
-                        Map<String, Map<String, Object>> coordenacoes,
+                        Map<String, Coordenacao> coordenacoes,
                         Map<String, Participacao> participacoes,
                         Map<String, String> decisoesParticipante) {}
 

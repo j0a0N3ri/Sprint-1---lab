@@ -1,11 +1,12 @@
-# ICEIBank — Sprint 4 (Partes A e B)
+# ICEIBank — Sprint 4 (Partes A, B e C)
 
 Banco simplificado dividido em tres agencias independentes. As contas sao particionadas entre
-as agencias, as rotas HTTP sao protegidas por JWT e as transferencias remotas usam RabbitMQ.
+as agencias, as rotas bancarias sao protegidas por JWT e as transferencias usam 2PC por HTTP.
+A lider eleita pelo Bully coordena a decisao; o RabbitMQ continua disponivel para o codigo legado do Sprint 2.
 Cada evento recebe um relogio vetorial, que permite distinguir causalidade de concorrencia.
 
 Projeto individual da disciplina de Laboratorio de Desenvolvimento de Aplicacoes Moveis e
-Distribuidas. A Parte A do Sprint 4 acrescenta persistência, containers e proteção das rotas internas. A Parte B implementa o participante do 2PC. O endpoint público de transferência ainda usa o fluxo do Sprint 2; a coordenação automática será integrada na Parte C.
+Distribuidas. A Parte A do Sprint 4 acrescenta persistência, containers e proteção das rotas internas. As Partes B e C implementam participante e coordenadora do 2PC. O endpoint público de transferência encaminha o pedido à líder e aguarda a decisão durável.
 
 ## Requisitos
 
@@ -51,7 +52,7 @@ A agencia responsavel por uma conta e `id_conta % 3`.
 | 1 | 4001 | 1, 4, 7, 10... |
 | 2 | 4002 | 2, 5, 8, 11... |
 
-## Mensageria
+## Mensageria — fluxo legado do Sprint 2
 
 - Exchange principal: `iceibank.eventos`, tipo `topic` e duravel.
 - Fila principal: `fila-agencia-<id>`, uma por agencia.
@@ -60,7 +61,8 @@ A agencia responsavel por uma conta e `id_conta % 3`.
 - Exchange de falhas: `iceibank.eventos.dlx`.
 - Fila de falhas: `fila-agencia-<id>.nao-processadas`.
 
-Quando a transferencia e remota, a origem debita a conta e publica um `EventoCredito`. A
+No Sprint 2, a transferencia remota debitava a origem e publicava um `EventoCredito`.
+Esse fluxo foi substituído pelo 2PC na Parte C; novas transferências não publicam esse crédito. A
 resposta `PUBLICADA` confirma que a publicacao foi aceita; o credito acontece depois, no
 consumidor da agencia de destino.
 
@@ -99,7 +101,7 @@ exigem o cabeçalho `x-token-interno`. Esse token não libera acesso às contas.
 | GET | `/contas/{id}` | consultar conta |
 | POST | `/contas/{id}/depositar` | depositar |
 | POST | `/contas/{id}/sacar` | sacar |
-| POST | `/transferencias` | transferir localmente ou publicar credito remoto |
+| POST | `/transferencias` | transferir pelo 2PC coordenado pela líder |
 | GET | `/limites` | consultar limites por operacao |
 
 A antiga rota REST `creditar-remoto` foi removida. Creditos entre agencias entram somente pelo
@@ -138,16 +140,18 @@ iceibank/
 
 ## Limitacao conhecida
 
-A persistência já preserva as contas e seus donos, mas a transferência remota ainda debita
-antes de publicar no RabbitMQ. Uma queda entre essas etapas ainda pode deixar um débito sem
-crédito. A correção pelo 2PC depende das próximas partes do Sprint 4.
-O relógio vetorial e os identificadores de sincronização offline continuam em memória.
+As transferências usam uma decisão durável de COMMIT ou ABORT. Durante uma falha, o 2PC
+pode manter reservas bloqueadas ou uma decisão ainda não aplicada em todas as agências.
+O protocolo recupera e reentrega a decisão; não promete que consultas separadas aos saldos
+observem a aplicação simultaneamente. O relógio vetorial e os identificadores de sincronização
+offline continuam em memória, conforme a limitação já documentada.
 
 ## Sprint 3 — eleição, Flutter e sincronização
 
 As agências elegem a de maior ID entre as que respondem. A líder aparece em `GET /bully/lider`.
 Agências trocam `POST /bully/eleicao` e `POST /bully/coordenador`. O heartbeat faz nova
-eleição se a líder deixar de responder. A liderança é informativa neste sprint.
+eleição se a líder deixar de responder. Na Sprint 3 a liderança era informativa;
+na Parte C da Sprint 4, a líder também coordena as transferências.
 
 Com as três agências em execução, em outro terminal PowerShell:
 
@@ -179,7 +183,7 @@ Para abrir a versão web local, use `flutter run -d chrome`. O lockfile atual us
 Entre como `ana` com a senha de demonstração citada acima. Se a lista estiver vazia,
 use **Criar conta**. Por exemplo, as contas 0 e 3 ficam na agência 0 e a conta 1 fica na
 agência 1. Faça um depósito antes de testar a transferência. Para transferência entre
-agências, mantenha o broker RabbitMQ e a agência de destino ativos. O painel mostra a
+agências, mantenha as agências ativas. O novo fluxo usa 2PC por HTTP. O painel mostra a
 líder e o alcance das três agências automaticamente.
 
 ### Sincronização offline
@@ -245,7 +249,7 @@ no terminal antes de iniciar o Java. `DATA_DIR` define o diretório dos dados, c
 O estado reúne `contas`, `coordenacoes` e `participacoes` em um arquivo por agência.
 As contas incluem o dono, o saldo e o valor reservado. O saque considera `saldo - reservado`.
 O participante da Parte B registra suas promessas e decisões nesse mesmo arquivo.
-A coordenação automática das transferências será acrescentada na Parte C.
+A coordenadora da Parte C usa essa persistência para decisões e confirmações.
 A gravação usa temporário, `FileChannel.force(true)` e renomeação atômica no mesmo diretório.
 Um erro de gravação restaura o estado anterior na memória. Um JSON inválido impede a inicialização.
 
@@ -322,20 +326,16 @@ prepare o débito de uma conta e o crédito de outra, aplicando ambos na mesma g
 A cada três segundos, o participante consulta a coordenadora original para resolver promessas
 PREPARADAS. A consulta tem timeout de dois segundos e leva o segredo interno. Falta de resposta
 ou ausência de decisão mantém a reserva. A líder atual não substitui a coordenadora da transação.
-O servidor ainda não coordena transferências nesta etapa; `/2pc/status/{txId}` devolve decisão
-nula quando não há registro de coordenação. Isso não autoriza o participante a abortar sozinho.
-`/2pc/coordenar` será acrescentado junto da coordenadora na Parte C.
+Desde a Parte C, a coordenadora responde `EM_ANDAMENTO` durante a votação e devolve sua
+decisão final depois de persistida. Uma transação desconhecida recebe ABORT por aborto presumido.
+A ausência de resposta continua sem autorizar o participante a decidir sozinho.
 
-Para repetir a demonstração manual solicitada pelo roteiro, depois de reconstruir as imagens:
-
-```bash
-docker compose up -d --build --wait
-python3 scripts/verificar-parte-b.py
-```
-
-O script faz preparo repetido, reinicia uma agência com reserva, aplica COMMIT e ABORT duas
-vezes, verifica voto NAO e testa débito e crédito na mesma agência. Ele consulta os saldos com
-JWT e não imprime o segredo. Os resultados ficam em `evidencias/sprint4/participante-2pc.txt`.
+A demonstração manual da Parte B ficou registrada em `evidencias/sprint4/participante-2pc.txt`,
+executada antes da integração da coordenadora, no commit `f8503e7`. A partir da Parte C,
+preparar manualmente uma transação que a coordenadora desconhece provoca ABORT na consulta.
+Por isso `scripts/verificar-parte-b.py` detecta a coordenadora ativa e orienta usar o novo
+`python3 scripts/verificar-parte-c.py`. Os testes unitários continuam verificando o participante
+isoladamente, inclusive a reserva persistida após reinício.
 
 ### Pontos de queda do participante
 
@@ -347,3 +347,49 @@ aplicar a variável. O processo termina com código 1 e o Compose reinicia o con
 O marcador `falha-0-participante-apos-votar.consumida` fica no volume e impede quedas em loop.
 Para repetir a injeção, é necessário remover somente esse marcador depois de resolver as
 transações do teste. Não apague o arquivo de estado nem o volume.
+
+
+## Parte C — Coordenadora e transferências públicas
+
+Reconstrua as imagens e execute a validação completa:
+
+```bash
+docker compose up -d --build --wait
+python3 scripts/verificar-parte-c.py
+```
+
+Qualquer agência pode receber `POST /transferencias`, com o mesmo corpo e JWT anteriores.
+A agência verifica se o usuário é dono da origem. Se a origem está em outra agência, consulta
+aquela conta com o JWT do cliente antes de encaminhar o pedido. Somente a líder aceita a
+rota interna `POST /2pc/coordenar`; uma seguidora responde 409 nessa rota.
+
+A líder grava PREPARANDO antes dos pedidos de voto. Pergunta aos dois participantes em paralelo,
+com timeout de dois segundos por chamada, e decide COMMIT somente se os dois responderem SIM.
+A decisão e os votos são persistidos antes de qualquer envio da fase 2. Em uma transferência
+local há dois papéis na mesma agência, mas uma única entrega da decisão aplica os dois juntos.
+
+As confirmações recebidas também ficam em disco. Se faltar alguma, a decisão permanece DECIDIDA
+e é reenviada a cada três segundos. CONCLUIDA significa que todas as agências confirmaram.
+A reentrega não disputa uma transação ainda conduzida pela requisição original.
+Na inicialização, `@PostConstruct` transforma PREPARANDO em ABORT antes de aceitar requisições.
+Decisões já gravadas são preservadas, inclusive se a liderança tiver mudado.
+
+| HTTP | Significado |
+|---|---|
+| 200 | COMMIT durável; veja `pendentesDeConfirmacao` para saber se falta aplicação/confirmação |
+| 422 | ABORT durável, com `motivos` e `erro` para o cliente |
+| 503 | Sem líder ou falha na comunicação; consulte o estado antes de repetir |
+
+A resposta mantém `mensagem`, `tipo`, `agenciaDestino` e `timestampVetorial` para o frontend,
+e acrescenta `txId`, `resultado`, `motivos` e `pendentesDeConfirmacao`. O Flutter aguarda até
+20 segundos na transferência; as demais consultas mantêm dois segundos. Um ABORT aparece
+como erro e não entra na fila offline. Uma perda de conexão não prova que a transação abortou.
+Repetir a decisão interna é idempotente; repetir o pedido público cria outra transação.
+
+Os pontos de falha desta parte são `coordenador-antes-de-decidir` e `coordenador-apos-decidir`.
+Os testes unitários simulam o encerramento nesses pontos. Os cenários de quedas reais e bloqueio
+serão exercitados na Parte D. A publicação de comprovantes permanece para a Parte F.
+
+Os resultados reais da API e os logs das duas fases estão em `evidencias/sprint4/coordenador-2pc.txt`
+e `evidencias/sprint4/2pc-logs.txt`. Os prints `2pc-commit.png` e `2pc-abort.png` continuam pendentes
+porque a tentativa de automatizar a captura do Terminal não respondeu no macOS.

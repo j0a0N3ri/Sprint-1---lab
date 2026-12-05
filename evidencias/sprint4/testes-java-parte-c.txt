@@ -1,0 +1,5 @@
+2026-12-05T20:13:19-03:00
+Comando: ./mvnw test -q
+Resumo dos relatorios Surefire: {'tests': 66, 'failures': 0, 'errors': 0, 'skipped': 0}
+Recuperacao antes/depois da decisao, timeout e perda de confirmacao foram exercitados com rede e encerramento controlados.
+A API completa e o reinicio da lider tambem foram executados nos containers reais; ver coordenador-2pc.txt.

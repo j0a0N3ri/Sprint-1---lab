@@ -29,6 +29,7 @@ class SincronizacaoHttpTest {
         registro.add("iceibank.token-interno", () -> "segredo-interno-dos-testes");
         registro.add("iceibank.bully.enabled", () -> "false");
         registro.add("iceibank.participante.resolucao-enabled", () -> "false");
+        registro.add("iceibank.coordenador.reentrega-enabled", () -> "false");
     }
 
     @Test
@@ -65,7 +66,7 @@ class SincronizacaoHttpTest {
             .contentType("application/json").content("{\"txId\":\"http-2pc\",\"decisao\":\"ABORT\"}"))
             .andExpect(status().isConflict());
         mvc.perform(get("/2pc/status/nao-coordenada").header("x-token-interno", segredo))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.decisao").value(org.hamcrest.Matchers.nullValue()));
+            .andExpect(status().isOk()).andExpect(jsonPath("$.decisao").value("ABORT"));
     }
 
     @Test

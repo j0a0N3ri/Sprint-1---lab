@@ -16,21 +16,20 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class MensageriaFluxoTest {
 
     @Test
-    void transferenciaRemotaDebitaEPublicaEvento(@TempDir Path pasta) {
-        BancoService origem = novoBanco(0, pasta.resolve("origem"));
-        origem.criarConta(0, "Ana", new BigDecimal("100"));
-        PublicadorCaptura mensageria = new PublicadorCaptura();
-        TransferenciaService transferencias = new TransferenciaService(origem, mensageria);
-
-        Map<String, Object> resposta = transferencias.transferir(0, 1, new BigDecimal("25"));
-
-        assertEquals("PUBLICADA", resposta.get("status"));
-        assertEquals(new BigDecimal("75"), origem.buscarConta(0).getSaldo());
-        assertEquals(1, mensageria.agenciaDestino);
-        assertEquals(1, mensageria.evento.idContaDestino());
-        assertEquals(new BigDecimal("25"), mensageria.evento.valor());
-        org.junit.jupiter.api.Assertions.assertArrayEquals(
-            new int[]{3, 0, 0}, mensageria.evento.vetorEnvio());
+    void publicadorLegadoMantemMensagemPersistente() {
+        var rabbit = org.mockito.Mockito.mock(org.springframework.amqp.rabbit.core.RabbitTemplate.class);
+        var json = JsonMapper.builder().build();
+        var evento = new EventoCredito(java.util.UUID.randomUUID(), 0, 1,
+            new BigDecimal("25"), new int[]{3, 0, 0}, 0);
+        new MensageriaService(rabbit, json).publicarCredito(1, evento);
+        var captor = org.mockito.ArgumentCaptor.forClass(org.springframework.amqp.core.MessagePostProcessor.class);
+        org.mockito.Mockito.verify(rabbit).convertAndSend(
+            org.mockito.ArgumentMatchers.eq(br.edu.iceibank.agencia.config.MensageriaConfig.EXCHANGE_EVENTOS),
+            org.mockito.ArgumentMatchers.eq("agencia.1.creditar"),
+            org.mockito.ArgumentMatchers.eq(json.writeValueAsString(evento)), captor.capture());
+        var mensagem = captor.getValue().postProcessMessage(new org.springframework.amqp.core.Message(new byte[0]));
+        assertEquals(org.springframework.amqp.core.MessageDeliveryMode.PERSISTENT, mensagem.getMessageProperties().getDeliveryMode());
+        assertEquals(evento.idTransferencia().toString(), mensagem.getMessageProperties().getMessageId());
     }
 
     @Test
@@ -68,18 +67,4 @@ class MensageriaFluxoTest {
         );
     }
 
-    private static class PublicadorCaptura extends MensageriaService {
-        private int agenciaDestino = -1;
-        private EventoCredito evento;
-
-        PublicadorCaptura() {
-            super(null, null);
-        }
-
-        @Override
-        public void publicarCredito(int agenciaDestino, EventoCredito evento) {
-            this.agenciaDestino = agenciaDestino;
-            this.evento = evento;
-        }
-    }
 }

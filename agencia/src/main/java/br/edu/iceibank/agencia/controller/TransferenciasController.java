@@ -1,36 +1,26 @@
 package br.edu.iceibank.agencia.controller;
 
 import br.edu.iceibank.agencia.controller.dto.TransferenciaRequest;
-import br.edu.iceibank.agencia.exception.ErroDeNegocio;
-import br.edu.iceibank.agencia.security.ContextoDeSeguranca;
 import br.edu.iceibank.agencia.service.TransferenciaService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 public class TransferenciasController {
-
     private final TransferenciaService transferencias;
-    private final ContextoDeSeguranca seguranca;
 
-    public TransferenciasController(TransferenciaService transferencias, ContextoDeSeguranca seguranca) {
-        this.transferencias = transferencias;
-        this.seguranca = seguranca;
-    }
+    public TransferenciasController(TransferenciaService transferencias) { this.transferencias = transferencias; }
 
-    /** Entrada do cliente: transferir da conta de origem (desta agencia) para qualquer conta. */
     @PostMapping("/transferencias")
-    public Map<String, Object> transferir(@RequestBody TransferenciaRequest req) {
-        if (req.idOrigem() == null || req.idDestino() == null) {
-            throw ErroDeNegocio.requisicaoInvalida("idOrigem e idDestino sao obrigatorios.");
-        }
-        // Autorizacao so sobre a ORIGEM: transferir para a conta de outra pessoa e o uso
-        // normal do sistema. O que nao pode e tirar dinheiro de conta alheia.
-        seguranca.exigirDonoDaConta(req.idOrigem());
-        return transferencias.transferir(req.idOrigem(), req.idDestino(), req.valor());
+    public ResponseEntity<Object> transferir(@RequestBody TransferenciaRequest req,
+            @RequestHeader("Authorization") String jwt) {
+        var r = transferencias.transferir(req, jwt);
+        return ResponseEntity.status(r.status()).body(r.corpo());
     }
 
+    @PostMapping("/2pc/coordenar")
+    public ResponseEntity<Object> coordenar(@RequestBody TransferenciaRequest req) {
+        var r = transferencias.coordenarInternamente(req);
+        return ResponseEntity.status(r.status()).body(r.corpo());
+    }
 }

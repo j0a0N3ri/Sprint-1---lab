@@ -1,0 +1,32 @@
+2026-12-05T20:07:12-03:00
+Lider 2 confirmada nas tres agencias
+COMMIT: pedido recebido pela seguidora 0 e coordenado pela lider 2
+  agencia de entrada=0; HTTP 200; COMMIT; txId=d6beed4f-2331-49c4-ad0b-49e5391b6dee
+  saldos=[900, 100, 0, 0]; total=1000; reservas=0
+ABORT: saldo insuficiente nao altera nenhuma conta
+  agencia de entrada=0; HTTP 422; ABORT; txId=0cdfa7b7-27ed-4230-b2db-6eecbc3d26e8
+  motivos=['Saldo insuficiente.']
+  saldos=[900, 100, 0, 0]; total=1000; reservas=0
+ABORT: destino inexistente 99; o debito nao fica aplicado
+  agencia de entrada=0; HTTP 422; ABORT; txId=909d0be4-0e06-4c90-86bd-688406d96491
+  motivos=['Conta nao encontrada nesta agencia.']
+  saldos=[900, 100, 0, 0]; total=1000; reservas=0
+COMMIT local: duas contas da mesma agencia
+  agencia de entrada=0; HTTP 200; COMMIT; txId=78eacc81-f922-470f-87eb-26b38bd83b30
+  saldos=[850, 100, 0, 50]; total=1000; reservas=0
+COMMIT: entrada na agencia 1, origem na 0 e coordenadora tambem participante na 2
+  agencia de entrada=1; HTTP 200; COMMIT; txId=a4cc6db0-717c-465c-ab68-5e56165e801e
+  saldos=[825, 100, 25, 50]; total=1000; reservas=0
+COMMIT: entrada diretamente pela lider 2
+  agencia de entrada=2; HTTP 200; COMMIT; txId=a5c70516-d6a6-4b8a-a8e5-2353f9e6ab8a
+  saldos=[815, 110, 25, 50]; total=1000; reservas=0
+AUTORIZACAO: outro usuario nao pode debitar a origem, local ou remotamente
+  saldos=[815, 110, 25, 50]; total=1000; reservas=0
+IDEMPOTENCIA: reenviar a decisao do primeiro COMMIT nao duplica efeitos
+  saldos=[815, 110, 25, 50]; total=1000; reservas=0
+REINICIO: lider preserva COMMIT e ABORT registrados em disco
+ Container iceibank-agencia-2-1 Restarting
+ Container iceibank-agencia-2-1 Started
+  saldos=[815, 110, 25, 50]; total=1000; reservas=0
+Logs reais das duas fases salvos em evidencias/sprint4/2pc-logs.txt
+Verificacoes concluidas sem falhas.

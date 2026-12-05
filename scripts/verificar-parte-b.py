@@ -38,6 +38,8 @@ def token_interno():
 def verificar():
     print(datetime.now().astimezone().isoformat(timespec="seconds"), flush=True)
     interno = token_interno()
+    if chamar(2, "/2pc/status/verificacao-manual", headers=interno)[1].get("decisao") == "ABORT":
+        raise SystemExit("A coordenadora da Parte C esta ativa. Use python3 scripts/verificar-parte-c.py; o teste manual da Parte B e historico.")
     status, dados = chamar(0, "/auth/login", {"login": "ana", "senha": "senha123"})
     assert status == 200, dados
     auth = {"Authorization": "Bearer " + dados["token"]}

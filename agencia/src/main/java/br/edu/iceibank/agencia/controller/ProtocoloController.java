@@ -2,7 +2,7 @@ package br.edu.iceibank.agencia.controller;
 
 import br.edu.iceibank.agencia.service.BancoService;
 import br.edu.iceibank.agencia.service.ParticipanteService;
-import java.util.LinkedHashMap;
+import br.edu.iceibank.agencia.service.CoordenadorService;
 import java.util.Map;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,10 +12,12 @@ import org.springframework.web.bind.annotation.*;
 public class ProtocoloController {
     private final BancoService banco;
     private final ParticipanteService participante;
+    private final CoordenadorService coordenador;
 
-    public ProtocoloController(BancoService banco, ParticipanteService participante) {
+    public ProtocoloController(BancoService banco, ParticipanteService participante, CoordenadorService coordenador) {
         this.banco = banco;
         this.participante = participante;
+        this.coordenador = coordenador;
     }
 
     @PostMapping("/preparar")
@@ -29,14 +31,8 @@ public class ProtocoloController {
     }
 
     @GetMapping("/status/{txId}")
-    public Map<String, Object> status(@PathVariable String txId) {
-        var coord = banco.consultarEstado().coordenacoes().get(txId);
-        Map<String, Object> resposta = new LinkedHashMap<>();
-        resposta.put("txId", txId);
-        // Sem coordenadora implementada nesta etapa, ausencia nao significa ABORT.
-        resposta.put("decisao", coord == null ? null : coord.get("decisao"));
-        resposta.put("vetorEnvio", banco.getRelogio().aoEnviar());
-        return resposta;
+    public CoordenadorService.Status status(@PathVariable String txId) {
+        return coordenador.statusDe(txId);
     }
 
     @GetMapping("/transacoes")

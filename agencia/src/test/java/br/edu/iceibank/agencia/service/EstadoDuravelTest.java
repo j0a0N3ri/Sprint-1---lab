@@ -3,6 +3,7 @@ package br.edu.iceibank.agencia.service;
 import br.edu.iceibank.agencia.config.LimitesConfig;
 import br.edu.iceibank.agencia.exception.ErroDeNegocio;
 import br.edu.iceibank.agencia.model.Conta;
+import br.edu.iceibank.agencia.model.Coordenacao;
 import br.edu.iceibank.agencia.model.Participacao;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -24,7 +25,7 @@ class EstadoDuravelTest {
             conta.reservar(new BigDecimal("30"));
             estado.contas.put(0, conta);
             estado.participacoes.put("t1", new Participacao("t1", 2, new Participacao.Operacao("DEBITO", 0, new BigDecimal("30")), "PREPARADO", null));
-            estado.coordenacoes.put("t1", Map.of("estado", "PREPARANDO"));
+            estado.coordenacoes.put("t1", new Coordenacao("t1", "PREPARANDO", null, java.util.List.of()));
         });
 
         var recuperado = new EstadoDuravel(0, pasta).consultar();
@@ -33,7 +34,7 @@ class EstadoDuravelTest {
         assertEquals(new BigDecimal("70"), recuperado.contas().get(0).getDisponivel());
         assertEquals("ana", recuperado.contas().get(0).getLoginDono());
         assertEquals("PREPARADO", recuperado.participacoes().get("t1").estado());
-        assertEquals("PREPARANDO", recuperado.coordenacoes().get("t1").get("estado"));
+        assertEquals("PREPARANDO", recuperado.coordenacoes().get("t1").estado());
     }
 
     @Test
@@ -85,7 +86,12 @@ class EstadoDuravelTest {
         BancoService banco = novoBanco();
         banco.criarConta(0, "Ana", new BigDecimal("100"));
         banco.criarConta(3, "Ana", BigDecimal.ZERO);
-        new TransferenciaService(banco, null).transferir(0, 3, new BigDecimal("25"));
+        var participante = new ParticipanteService(banco, new ClienteInterno("teste"), new Falhas(0, pasta, "", codigo -> fail()));
+        try {
+            participante.preparar(new ParticipanteService.Preparar("local", new Participacao.Operacao("DEBITO", 0, new BigDecimal("25")), 2, null));
+            participante.preparar(new ParticipanteService.Preparar("local", new Participacao.Operacao("CREDITO", 3, new BigDecimal("25")), 2, null));
+            participante.decidir(new ParticipanteService.Decidir("local", "COMMIT", null));
+        } finally { participante.fechar(); }
         BancoService reiniciado = novoBanco();
         assertEquals(new BigDecimal("75"), reiniciado.buscarConta(0).getSaldo());
         assertEquals(new BigDecimal("25"), reiniciado.buscarConta(3).getSaldo());

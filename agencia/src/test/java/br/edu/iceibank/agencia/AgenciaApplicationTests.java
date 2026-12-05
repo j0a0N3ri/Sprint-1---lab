@@ -13,6 +13,7 @@ class AgenciaApplicationTests {
         registro.add("iceibank.token-interno", () -> "segredo-interno-dos-testes");
         registro.add("iceibank.bully.enabled", () -> "false");
         registro.add("iceibank.participante.resolucao-enabled", () -> "false");
+        registro.add("iceibank.coordenador.reentrega-enabled", () -> "false");
     }
 
 	@Test

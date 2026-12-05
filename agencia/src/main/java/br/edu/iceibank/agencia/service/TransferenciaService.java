@@ -1,141 +1,65 @@
 package br.edu.iceibank.agencia.service;
 
 import br.edu.iceibank.agencia.config.AgenciaConfig;
+import br.edu.iceibank.agencia.controller.dto.TransferenciaRequest;
 import br.edu.iceibank.agencia.exception.ErroDeNegocio;
-import br.edu.iceibank.agencia.model.Conta;
+import br.edu.iceibank.agencia.security.ContextoDeSeguranca;
+import java.io.IOException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.UUID;
-
-/** Executa transferencias locais e publica as transferencias entre agencias. */
+/** Qualquer agencia recebe o cliente; somente a lider inicia a coordenacao. */
 @Service
 public class TransferenciaService {
-
+    public record Resultado(int status, Object corpo) {}
     private final BancoService banco;
-    private final MensageriaService mensageria;
+    private final BullyService bully;
+    private final CoordenadorService coordenador;
+    private final ClienteInterno cliente;
+    private final ContextoDeSeguranca seguranca;
 
-    public TransferenciaService(BancoService banco, MensageriaService mensageria) {
+    public TransferenciaService(BancoService banco, BullyService bully, CoordenadorService coordenador,
+                               ClienteInterno cliente, ContextoDeSeguranca seguranca) {
         this.banco = banco;
-        this.mensageria = mensageria;
+        this.bully = bully;
+        this.coordenador = coordenador;
+        this.cliente = cliente;
+        this.seguranca = seguranca;
     }
 
-    public Map<String, Object> transferir(int idOrigem, int idDestino, BigDecimal valor) {
-        banco.exigirValorPositivo(valor);
-        if (idOrigem == idDestino) {
-            throw ErroDeNegocio.requisicaoInvalida("Origem e destino nao podem ser a mesma conta.");
-        }
-
-        if (banco.getLimites().transferenciaAcimaDoLimite(valor)) {
-            int[] vetorRecusa = banco.getRelogio().eventoLocal();
-            banco.getRegistro().registrar("TRANSFERENCIA_RECUSADA_LIMITE", vetorRecusa,
-                RegistroEventos.detalhes(
-                    "idOrigem", idOrigem, "idDestino", idDestino, "valor", valor,
-                    "limite", banco.getLimites().getLimiteTransferencia()
-                ));
-            throw ErroDeNegocio.requisicaoInvalida(
-                "Valor acima do limite por transferencia (maximo "
-                    + banco.getLimites().getLimiteTransferencia() + ").");
-        }
-
-        int agenciaDestino = AgenciaConfig.agenciaResponsavel(idDestino);
-        UUID idTransferencia = UUID.randomUUID();
-        Conta origem;
-
-        synchronized (banco) {
-            origem = banco.buscarConta(idOrigem);
-            if (!origem.temSaldoPara(valor)) {
-                throw ErroDeNegocio.requisicaoInvalida("Saldo insuficiente.");
-            }
-
-            int[] vetorDebito = banco.getRelogio().eventoLocal();
-            if (agenciaDestino == banco.getIdAgencia()) {
-                return creditarNaMesmaAgencia(origem, idTransferencia, idOrigem, idDestino, valor, vetorDebito);
-            }
-            banco.alterarEstado(() -> origem.debitar(valor));
-            banco.getRegistro().registrar("TRANSFERENCIA_DEBITO", vetorDebito,
-                RegistroEventos.detalhes(
-                    "idTransferencia", idTransferencia,
-                    "idOrigem", idOrigem,
-                    "idDestino", idDestino,
-                    "valor", valor,
-                    "saldoOrigem", origem.getSaldo(),
-                    "agenciaDestino", agenciaDestino
-                ));
-
-        }
-
-        int[] vetorEnvio = banco.getRelogio().aoEnviar();
-        EventoCredito evento = new EventoCredito(
-            idTransferencia, idOrigem, idDestino, valor, vetorEnvio, banco.getIdAgencia());
-
+    public Resultado transferir(TransferenciaRequest req, String jwt) {
+        coordenador.validar(req);
         try {
-            mensageria.publicarCredito(agenciaDestino, evento);
-        } catch (Exception e) {
-            int[] vetorFalha = banco.getRelogio().eventoLocal();
-            banco.getRegistro().registrar("TRANSFERENCIA_PUBLICACAO_FALHOU", vetorFalha,
-                RegistroEventos.detalhes(
-                    "idTransferencia", idTransferencia,
-                    "idOrigem", idOrigem,
-                    "idDestino", idDestino,
-                    "valor", valor,
-                    "erro", e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage(),
-                    "debitoRevertido", false
-                ));
-            throw new ErroDeNegocio(HttpStatus.BAD_GATEWAY,
-                "Nao foi possivel publicar a transferencia. Debito ja aplicado.");
+            if (AgenciaConfig.agenciaResponsavel(req.idOrigem()) == banco.getIdAgencia()) {
+                seguranca.exigirDonoDaConta(req.idOrigem());
+            } else cliente.verificarDono(req.idOrigem(), jwt);
+            Integer lider = bully.estado().liderAtual();
+            if (lider == null) throw new ErroDeNegocio(HttpStatus.SERVICE_UNAVAILABLE, "Sem lider eleita no momento. Tente novamente mais tarde.");
+            if (lider == banco.getIdAgencia()) return resultado(coordenador.coordenar(req));
+            var resposta = cliente.coordenar(lider, req);
+            return new Resultado(resposta.status(), resposta.corpo());
+        } catch (IOException e) {
+            throw indisponivel();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw indisponivel();
         }
-
-        Map<String, Object> resposta = new LinkedHashMap<>();
-        resposta.put("mensagem", "Transferencia publicada para a agencia de destino.");
-        resposta.put("tipo", "ENTRE_AGENCIAS");
-        resposta.put("status", "PUBLICADA");
-        resposta.put("idTransferencia", idTransferencia);
-        resposta.put("agenciaDestino", agenciaDestino);
-        resposta.put("timestampVetorial", vetorEnvio);
-        resposta.put("saldoOrigem", origem.getSaldo());
-        return resposta;
     }
 
-    private Map<String, Object> creditarNaMesmaAgencia(Conta origem, UUID idTransferencia,
-                                                        int idOrigem, int idDestino,
-                                                        BigDecimal valor, int[] vetorDebito) {
-        Conta destino;
-        try {
-            destino = banco.buscarConta(idDestino);
-        } catch (ErroDeNegocio e) {
-            throw ErroDeNegocio.naoEncontrado("Conta de destino " + idDestino + " nao encontrada.");
+    public Resultado coordenarInternamente(TransferenciaRequest req) {
+        coordenador.validar(req);
+        if (!Integer.valueOf(banco.getIdAgencia()).equals(bully.estado().liderAtual())) {
+            throw ErroDeNegocio.conflito("Esta agencia nao e a lider.");
         }
+        return resultado(coordenador.coordenar(req));
+    }
 
-        int[] vetorCredito = banco.getRelogio().eventoLocal();
-        banco.alterarEstado(() -> {
-            origem.debitar(valor);
-            destino.creditar(valor);
-        });
-        banco.getRegistro().registrar("TRANSFERENCIA_DEBITO", vetorDebito,
-            RegistroEventos.detalhes("idTransferencia", idTransferencia,
-                "idOrigem", idOrigem, "idDestino", idDestino, "valor", valor,
-                "saldoOrigem", origem.getSaldo(), "agenciaDestino", banco.getIdAgencia()));
-        banco.getRegistro().registrar("TRANSFERENCIA_CREDITO", vetorCredito,
-            RegistroEventos.detalhes(
-                "idTransferencia", idTransferencia,
-                "idOrigem", idOrigem,
-                "idDestino", idDestino,
-                "valor", valor,
-                "saldoDestino", destino.getSaldo()
-            ));
+    private Resultado resultado(CoordenadorService.Resumo resumo) {
+        return new Resultado("COMMIT".equals(resumo.resultado()) ? 200 : 422, resumo);
+    }
 
-        Map<String, Object> resposta = new LinkedHashMap<>();
-        resposta.put("mensagem", "Transferencia concluida (mesma agencia).");
-        resposta.put("tipo", "LOCAL");
-        resposta.put("status", "CONCLUIDA");
-        resposta.put("idTransferencia", idTransferencia);
-        resposta.put("timestampVetorial", vetorCredito);
-        resposta.put("saldoOrigem", origem.getSaldo());
-        resposta.put("saldoDestino", destino.getSaldo());
-        return resposta;
+    private ErroDeNegocio indisponivel() {
+        return new ErroDeNegocio(HttpStatus.SERVICE_UNAVAILABLE,
+            "Coordenador ou agencia de origem indisponivel. A transacao pode estar em recuperacao; consulte os saldos antes de repetir.");
     }
 }
