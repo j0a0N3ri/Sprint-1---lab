@@ -647,3 +647,46 @@ O OpenAI Codex foi usado para implementar e revisar o backend Java, o cliente Fl
 ## Funcionalidade adicional — Indicador de agências ativas
 
 O cartão de liderança mostra as três agências como **Ativa** ou **Sem resposta**, com base nas respostas HTTP da rodada mais recente. Isso permite observar a perda de uma seguidora, mesmo sem troca de líder. A demonstração consiste em manter a agência 2 como líder, derrubar a agência 0 e observar somente o indicador da agência 0 mudar. O recurso está no commit `feat(mobile): show which agencies are reachable`.
+
+
+# ICEIBank — Sprint 4
+
+## Declaração de uso de IA
+
+Utilizei o OpenAI Codex para apoiar a implementação Java, os testes e a documentação desta etapa.
+Os resultados de execução ficam em `evidencias/sprint4/`. As partes ainda não implementadas
+estão indicadas no README.
+
+## Parte A — Persistência, containers e segurança interna
+
+1. **Temporário e renomeação.** Sobrescrever o arquivo definitivo pode deixá-lo vazio ou com
+   apenas parte do JSON se o processo cair. Primeiro escrevemos todo o temporário e forçamos
+   a gravação com `fsync` (`FileChannel.force(true)` no Java). A renomeação atômica troca o
+   arquivo completo pelo anterior. Uma queda antes da troca mantém a última versão válida.
+   Isso pressupõe um sistema de arquivos que suporte a troca atômica no mesmo volume.
+
+2. **Volume e promessa do participante.** Sem um volume, recriar o container perde seu arquivo
+   de estado e as contas voltam vazias. O participante também esqueceria reservas e votos SIM.
+   Poderia liberar e gastar dinheiro que já prometeu debitar, enquanto a coordenadora manda
+   confirmar e outra agência credita o destino. Por isso saldo, reserva e participação precisam
+   ser persistidos juntos antes do voto. Reiniciar o mesmo container pode preservar sua camada
+   gravável; remover e recriar esse container é que demonstra a necessidade do volume.
+
+3. **Vetor após reinício.** Considere um evento A na agência 0 com vetor `[5,0,0]`. Após reiniciar,
+   um evento B posterior nessa agência recebe `[1,0,0]`. Comparar só esses vetores indicaria B
+   antes de A, embora A tenha ocorrido primeiro. A correção simples é salvar também o vetor
+   no estado durável e restaurá-lo antes de atender requisições. Nesta entrega ele continua
+   reiniciando em zero, conforme a limitação pedida pelo roteiro.
+
+4. **Limites do segredo compartilhado.** O token impede chamadas de quem não conhece o segredo,
+   mas não identifica qual agência enviou a mensagem. Uma agência comprometida pode se passar
+   por outra. HTTP também não protege o token em trânsito. TLS mútuo permite autenticar cada
+   agência por certificado e criptografar a conexão. Uma rede privada e regras de acesso reduzem
+   quem alcança as rotas. Rotação e segredos distintos por identidade também melhoram o controle.
+
+## Funcionalidade adicional — Endpoint de saúde
+
+`GET /saude` é público e retorna o estado da API e o ID da agência. O healthcheck do Docker
+Compose consulta essa rota na porta de cada agência. Ele informa que a API responde, sem
+prometer que a mensageria ou o protocolo distribuído estão funcionando. A implementação da
+rota está no commit `14a8282`; a integração com os containers pertence à Parte A.

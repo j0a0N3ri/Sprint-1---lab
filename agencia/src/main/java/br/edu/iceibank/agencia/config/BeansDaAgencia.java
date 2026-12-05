@@ -20,7 +20,8 @@ public class BeansDaAgencia {
     }
 
     @Bean
-    public RegistroEventos registroEventos(@Value("${agencia.id}") int idAgencia) {
-        return new RegistroEventos("agencia-" + idAgencia);
+    public RegistroEventos registroEventos(@Value("${agencia.id}") int idAgencia,
+                                           @Value("${iceibank.data-dir}") String pasta) {
+        return new RegistroEventos("agencia-" + idAgencia, java.nio.file.Path.of(pasta));
     }
 }

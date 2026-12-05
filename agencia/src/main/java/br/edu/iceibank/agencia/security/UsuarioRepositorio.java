@@ -9,11 +9,9 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Usuarios em memoria, no mesmo espirito das contas: este sprint nao tem banco de dados.
+ * Credenciais fixas de demonstracao, iguais nas tres agencias.
  *
- * A vinculacao conta-usuario acontece na criacao da conta: quem cria uma conta vira dono dela.
- * E isso que permite a agencia responder a pergunta "esta pessoa pode mexer nesta conta?" -
- * ou seja, fazer AUTORIZACAO, e nao so autenticacao.
+ * O dono da conta e persistido no estado da agencia; este repositorio autentica o login.
  */
 @Repository
 public class UsuarioRepositorio {

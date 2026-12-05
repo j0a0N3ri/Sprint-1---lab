@@ -52,7 +52,10 @@ public class TransferenciaService {
             }
 
             int[] vetorDebito = banco.getRelogio().eventoLocal();
-            origem.debitar(valor);
+            if (agenciaDestino == banco.getIdAgencia()) {
+                return creditarNaMesmaAgencia(origem, idTransferencia, idOrigem, idDestino, valor, vetorDebito);
+            }
+            banco.alterarEstado(() -> origem.debitar(valor));
             banco.getRegistro().registrar("TRANSFERENCIA_DEBITO", vetorDebito,
                 RegistroEventos.detalhes(
                     "idTransferencia", idTransferencia,
@@ -63,10 +66,6 @@ public class TransferenciaService {
                     "agenciaDestino", agenciaDestino
                 ));
 
-            if (agenciaDestino == banco.getIdAgencia()) {
-                return creditarNaMesmaAgencia(
-                    origem, idTransferencia, idOrigem, idDestino, valor);
-            }
         }
 
         int[] vetorEnvio = banco.getRelogio().aoEnviar();
@@ -103,17 +102,23 @@ public class TransferenciaService {
 
     private Map<String, Object> creditarNaMesmaAgencia(Conta origem, UUID idTransferencia,
                                                         int idOrigem, int idDestino,
-                                                        BigDecimal valor) {
+                                                        BigDecimal valor, int[] vetorDebito) {
         Conta destino;
         try {
             destino = banco.buscarConta(idDestino);
         } catch (ErroDeNegocio e) {
-            origem.creditar(valor);
             throw ErroDeNegocio.naoEncontrado("Conta de destino " + idDestino + " nao encontrada.");
         }
 
         int[] vetorCredito = banco.getRelogio().eventoLocal();
-        destino.creditar(valor);
+        banco.alterarEstado(() -> {
+            origem.debitar(valor);
+            destino.creditar(valor);
+        });
+        banco.getRegistro().registrar("TRANSFERENCIA_DEBITO", vetorDebito,
+            RegistroEventos.detalhes("idTransferencia", idTransferencia,
+                "idOrigem", idOrigem, "idDestino", idDestino, "valor", valor,
+                "saldoOrigem", origem.getSaldo(), "agenciaDestino", banco.getIdAgencia()));
         banco.getRegistro().registrar("TRANSFERENCIA_CREDITO", vetorCredito,
             RegistroEventos.detalhes(
                 "idTransferencia", idTransferencia,

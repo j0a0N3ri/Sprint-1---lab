@@ -29,6 +29,7 @@ class BullyServiceTest {
         ObjectMapper json = JsonMapper.builder().build();
         var ativas = new ConcurrentHashMap<Integer, BullyService>();
         Function<HttpRequest, String> rede = req -> {
+            org.junit.jupiter.api.Assertions.assertEquals("token-teste", req.headers().firstValue("x-token-interno").orElseThrow());
             int destino = req.uri().getPort() - AgenciaConfig.PORTA_BASE;
             BullyService no = ativas.get(destino);
             if (no == null) return null;
@@ -47,7 +48,7 @@ class BullyServiceTest {
         try {
             for (int id = 0; id < 3; id++) {
                 nos.add(new BullyService(id, new RelogioVetorial(id, 3),
-                    new RegistroEventos("agencia-" + id, logs), json, rede));
+                    new RegistroEventos("agencia-" + id, logs), json, new ClienteInterno("token-teste"), rede));
             }
 
             // A subida escalonada deixa duas trocas provisórias observáveis antes de estabilizar.

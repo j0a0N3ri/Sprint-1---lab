@@ -38,10 +38,8 @@ public class ContasController {
         if (req.id() == null) {
             throw ErroDeNegocio.requisicaoInvalida("O campo id e obrigatorio.");
         }
-        Conta conta = banco.criarConta(req.id(), req.nomeAluno(), req.saldoInicial());
-        // Quem cria a conta vira dono dela - e o que da base para a autorizacao das
-        // operacoes seguintes.
-        seguranca.vincularContaAoUsuarioAtual(conta.getId());
+        // O dono e salvo junto da conta para continuar tendo acesso apos reiniciar.
+        Conta conta = banco.criarConta(req.id(), req.nomeAluno(), req.saldoInicial(), seguranca.atual().nome());
         return ResponseEntity.status(HttpStatus.CREATED).body(conta);
     }
 

@@ -1,6 +1,7 @@
 package br.edu.iceibank.agencia.security;
 
 import br.edu.iceibank.agencia.exception.ErroDeNegocio;
+import br.edu.iceibank.agencia.service.BancoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -15,10 +16,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class ContextoDeSeguranca {
 
-    private final UsuarioRepositorio usuarios;
+    private final BancoService banco;
 
-    public ContextoDeSeguranca(UsuarioRepositorio usuarios) {
-        this.usuarios = usuarios;
+    public ContextoDeSeguranca(BancoService banco) {
+        this.banco = banco;
     }
 
     public UsuarioAutenticado atual() {
@@ -41,9 +42,7 @@ public class ContextoDeSeguranca {
         if (atual.eServico()) {
             return;
         }
-        boolean dono = usuarios.buscar(atual.nome())
-            .map(u -> u.eDonoDa(idConta))
-            .orElse(false);
+        boolean dono = atual.nome().equals(banco.buscarConta(idConta).getLoginDono());
         if (!dono) {
             throw new ErroDeNegocio(HttpStatus.FORBIDDEN,
                 "A conta " + idConta + " nao pertence ao usuario autenticado.");
@@ -60,12 +59,4 @@ public class ContextoDeSeguranca {
         }
     }
 
-    /** Registra que quem criou a conta e o dono dela. */
-    public void vincularContaAoUsuarioAtual(int idConta) {
-        UsuarioAutenticado atual = atual();
-        if (atual.eServico()) {
-            return;
-        }
-        usuarios.buscar(atual.nome()).ifPresent(u -> u.vincularConta(idConta));
-    }
 }

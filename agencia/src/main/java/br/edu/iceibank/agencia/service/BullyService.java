@@ -2,7 +2,6 @@ package br.edu.iceibank.agencia.service;
 
 import br.edu.iceibank.agencia.config.AgenciaConfig;
 import jakarta.annotation.PreDestroy;
-import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -33,6 +32,7 @@ public class BullyService {
     private final RelogioVetorial relogio;
     private final RegistroEventos registro;
     private final ObjectMapper json;
+    private final ClienteInterno cliente;
     private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor();
     private final Function<HttpRequest, String> transporte;
     private volatile Integer lider;
@@ -40,16 +40,17 @@ public class BullyService {
 
     @Autowired
     public BullyService(@Value("${agencia.id}") int id, RelogioVetorial relogio,
-                       RegistroEventos registro, ObjectMapper json) {
-        this(id, relogio, registro, json, transporteHttp());
+                       RegistroEventos registro, ObjectMapper json, ClienteInterno cliente) {
+        this(id, relogio, registro, json, cliente, transporteHttp());
     }
 
     BullyService(int id, RelogioVetorial relogio, RegistroEventos registro, ObjectMapper json,
-                 Function<HttpRequest, String> transporte) {
+                 ClienteInterno cliente, Function<HttpRequest, String> transporte) {
         this.id = id;
         this.relogio = relogio;
         this.registro = registro;
         this.json = json;
+        this.cliente = cliente;
         this.transporte = transporte;
     }
 
@@ -174,8 +175,7 @@ public class BullyService {
     }
 
     private HttpRequest.Builder requisicao(int destino, String rota) {
-        return HttpRequest.newBuilder(URI.create(AgenciaConfig.AGENCIAS.get(destino).url() + rota))
-            .timeout(Duration.ofSeconds(1));
+        return cliente.requisicao(destino, rota);
     }
 
     private static Function<HttpRequest, String> transporteHttp() {

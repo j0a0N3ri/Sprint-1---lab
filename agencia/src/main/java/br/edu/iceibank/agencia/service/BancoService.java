@@ -11,14 +11,15 @@ import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Autowired;
+import java.nio.file.Path;
 
 /**
  * Estado e regras da agencia: as contas sob responsabilidade desta particao, o relogio de
  * vetorial e o log de eventos. Equivale ao app.locals do exemplo em Node.
  *
- * As contas vivem em memoria de proposito (nao ha banco de dados neste sprint): o foco e
- * REST/MVC e o relogio logico. Reiniciar a agencia zera as contas, e o esperado.
+ * As contas, reservas e transacoes ficam no EstadoDuravel. O relogio vetorial
+ * continua em memoria, conforme a limitacao didatica do Sprint 4.
  *
  * Os metodos que mexem em saldo sao synchronized porque o Spring Boot atende requisicoes em
  * varias threads: sem isso, dois saques simultaneos na mesma conta poderiam ler o mesmo saldo
@@ -31,16 +32,24 @@ public class BancoService {
     private final RelogioVetorial relogio;
     private final RegistroEventos registro;
     private final LimitesConfig limites;
-    private final Map<Integer, Conta> contas = new ConcurrentHashMap<>();
+    private final EstadoDuravel estado;
+    private final Map<Integer, Conta> contas;
 
+    public BancoService(int idAgencia, RelogioVetorial relogio,
+                        RegistroEventos registro, LimitesConfig limites) {
+        this(idAgencia, relogio, registro, limites, registro.getCaminhoArquivo().getParent().toString());
+    }
+
+    @Autowired
     public BancoService(@Value("${agencia.id}") int idAgencia,
-                        RelogioVetorial relogio,
-                        RegistroEventos registro,
-                        LimitesConfig limites) {
+                        RelogioVetorial relogio, RegistroEventos registro, LimitesConfig limites,
+                        @Value("${iceibank.data-dir}") String pasta) {
         this.idAgencia = idAgencia;
         this.relogio = relogio;
         this.registro = registro;
         this.limites = limites;
+        this.estado = new EstadoDuravel(idAgencia, Path.of(pasta));
+        this.contas = estado.contas;
     }
 
     public LimitesConfig getLimites() {
@@ -59,11 +68,19 @@ public class BancoService {
         return registro;
     }
 
-    public int quantidadeDeContas() {
+    public synchronized EstadoDuravel.Dados consultarEstado() {
+        return estado.consultar();
+    }
+
+    synchronized void alterarEstado(Runnable mudanca) {
+        estado.alterar(mudanca);
+    }
+
+    public synchronized int quantidadeDeContas() {
         return contas.size();
     }
 
-    public record Saldo(int id, String nomeAluno, BigDecimal saldo, int[] vetorAtual) {}
+    public record Saldo(int id, String nomeAluno, BigDecimal saldo, BigDecimal reservado, BigDecimal disponivel, int[] vetorAtual) {}
     public record Pendente(String tipo, BigDecimal valor, int[] vetorConhecido, java.util.UUID operacaoId) {}
     public record Conflito(String erro, int[] vetorConhecido, int[] vetorAtual, Saldo contaAtual) {}
     public record Sincronizacao(Saldo saldo, Conflito conflito) {}
@@ -72,7 +89,7 @@ public class BancoService {
 
     public synchronized Saldo consultarSaldo(int id) {
         Conta conta = buscarConta(id);
-        return new Saldo(id, conta.getNomeAluno(), conta.getSaldo(), relogio.valorAtual());
+        return new Saldo(id, conta.getNomeAluno(), conta.getSaldo(), conta.getReservado(), conta.getDisponivel(), relogio.valorAtual());
     }
 
     public synchronized Sincronizacao sincronizar(int id, Pendente req) {
@@ -118,7 +135,7 @@ public class BancoService {
     // --- consultas -------------------------------------------------------------------
 
     /** Busca a conta nesta agencia, ou explode com 404 se ela nao for daqui. */
-    public Conta buscarConta(int id) {
+    public synchronized Conta buscarConta(int id) {
         Conta conta = contas.get(id);
         if (conta == null) {
             throw ErroDeNegocio.naoEncontrado("Conta " + id + " nao encontrada nesta agencia.");
@@ -126,7 +143,7 @@ public class BancoService {
         return conta;
     }
 
-    public List<Conta> listarContas() {
+    public synchronized List<Conta> listarContas() {
         return contas.values().stream()
             .sorted(Comparator.comparingInt(Conta::getId))
             .toList();
@@ -135,6 +152,10 @@ public class BancoService {
     // --- operacoes -------------------------------------------------------------------
 
     public synchronized Conta criarConta(int id, String nomeAluno, BigDecimal saldoInicial) {
+        return criarConta(id, nomeAluno, saldoInicial, null);
+    }
+
+    public synchronized Conta criarConta(int id, String nomeAluno, BigDecimal saldoInicial, String loginDono) {
         if (id < 0) {
             throw ErroDeNegocio.requisicaoInvalida("O id da conta nao pode ser negativo.");
         }
@@ -151,8 +172,8 @@ public class BancoService {
         }
 
         int[] ts = relogio.eventoLocal();
-        Conta conta = new Conta(id, nomeAluno, saldoInicial);
-        contas.put(id, conta);
+        Conta conta = new Conta(id, nomeAluno, saldoInicial, BigDecimal.ZERO, loginDono);
+        alterarEstado(() -> contas.put(id, conta));
         registro.registrar("CRIAR_CONTA", ts, RegistroEventos.detalhes(
             "id", id,
             "nomeAluno", nomeAluno == null ? "" : nomeAluno,
@@ -166,7 +187,7 @@ public class BancoService {
         Conta conta = buscarConta(id);
 
         int[] ts = relogio.eventoLocal();
-        conta.creditar(valor);
+        alterarEstado(() -> conta.creditar(valor));
         registro.registrar("DEPOSITO", ts, RegistroEventos.detalhes(
             "id", id, "valor", valor, "novoSaldo", conta.getSaldo()
         ));
@@ -195,7 +216,7 @@ public class BancoService {
         }
 
         int[] ts = relogio.eventoLocal();
-        conta.debitar(valor);
+        alterarEstado(() -> conta.debitar(valor));
         registro.registrar("SAQUE", ts, RegistroEventos.detalhes(
             "id", id, "valor", valor, "novoSaldo", conta.getSaldo()
         ));

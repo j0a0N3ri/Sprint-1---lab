@@ -22,6 +22,35 @@ class SincronizacaoHttpTest {
     @Autowired WebApplicationContext context;
     @Autowired ObjectMapper json;
 
+    @org.springframework.test.context.DynamicPropertySource
+    static void configurarTeste(org.springframework.test.context.DynamicPropertyRegistry registro) throws java.io.IOException {
+        java.nio.file.Path pasta = java.nio.file.Files.createTempDirectory("iceibank-teste-");
+        registro.add("iceibank.data-dir", pasta::toString);
+        registro.add("iceibank.token-interno", () -> "segredo-interno-dos-testes");
+        registro.add("iceibank.bully.enabled", () -> "false");
+    }
+
+    @Test
+    void protegeRotasInternasSemFecharConsultaPublicaDaLider() throws Exception {
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(context)
+            .addFilters(context.getBean("springSecurityFilterChain", Filter.class)).build();
+        mvc.perform(get("/2pc/transacoes")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/2pc/transacoes").header("x-token-interno", "errado"))
+            .andExpect(status().isUnauthorized());
+        mvc.perform(get("/2pc/transacoes").header("x-token-interno", "segredo-interno-dos-testes"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.idAgencia").value(0));
+        mvc.perform(post("/bully/eleicao").contentType("application/json")
+                .content("{\"origemId\":0,\"vetorEnvio\":[0,0,0]}"))
+            .andExpect(status().isUnauthorized());
+        mvc.perform(post("/bully/coordenador").contentType("application/json")
+                .content("{\"liderId\":2,\"vetorEnvio\":[0,0,1]}")
+                .header("x-token-interno", "segredo-interno-dos-testes"))
+            .andExpect(status().isOk());
+        mvc.perform(get("/bully/lider")).andExpect(status().isOk());
+        mvc.perform(get("/contas").header("x-token-interno", "segredo-interno-dos-testes"))
+            .andExpect(status().isUnauthorized());
+    }
+
     @Test
     void consultaSaudeSemLoginMasMantemContasProtegidas() throws Exception {
         MockMvc mvc = MockMvcBuilders.webAppContextSetup(context)

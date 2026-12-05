@@ -34,7 +34,7 @@ public class AgenciaApplication {
 			System.exit(1);
 		}
 
-		int porta = AgenciaConfig.PORTA_BASE + idAgencia;
+		int porta = Integer.parseInt(System.getenv().getOrDefault("PORT", String.valueOf(AgenciaConfig.PORTA_BASE + idAgencia)));
 
 		// Os valores entram como argumento de linha de comando, e nao via
 		// setDefaultProperties: default properties tem precedencia MENOR que o

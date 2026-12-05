@@ -35,7 +35,7 @@ public class ConsumidorCreditos {
             int[] vetor = banco.getRelogio().aoReceber(evento.vetorEnvio());
             try {
                 Conta conta = banco.buscarConta(evento.idContaDestino());
-                conta.creditar(evento.valor());
+                banco.alterarEstado(() -> conta.creditar(evento.valor()));
                 banco.getRegistro().registrar("TRANSFERENCIA_CREDITO_REMOTO", vetor,
                     RegistroEventos.detalhes(
                         "idTransferencia", evento.idTransferencia(),

@@ -1,11 +1,11 @@
-# ICEIBank — Sprint 3
+# ICEIBank — Sprint 4 (Parte A)
 
 Banco simplificado dividido em tres agencias independentes. As contas sao particionadas entre
 as agencias, as rotas HTTP sao protegidas por JWT e as transferencias remotas usam RabbitMQ.
 Cada evento recebe um relogio vetorial, que permite distinguir causalidade de concorrencia.
 
 Projeto individual da disciplina de Laboratorio de Desenvolvimento de Aplicacoes Moveis e
-Distribuidas (U4 — Desenvolvimento Móvel).
+Distribuidas. A Parte A do Sprint 4 acrescenta persistência, containers e proteção das rotas internas. O fluxo de transferência ainda é o do Sprint 2; o 2PC será integrado nas próximas partes.
 
 ## Requisitos
 
@@ -64,9 +64,10 @@ Quando a transferencia e remota, a origem debita a conta e publica um `EventoCre
 resposta `PUBLICADA` confirma que a publicacao foi aceita; o credito acontece depois, no
 consumidor da agencia de destino.
 
-Se a agencia estiver desligada, a mensagem fica na fila. Se ela reiniciar, as contas em memoria
-deixam de existir. Nesse caso, o consumidor registra `CREDITO_REMOTO_FALHOU` e envia a mensagem
-para a fila de nao processadas. Essa dead-letter queue e a funcionalidade adicional da Sprint 2.
+Se a agência estiver desligada, a mensagem fica na fila. Se a conta de destino não existir,
+o consumidor registra `CREDITO_REMOTO_FALHOU` e envia a mensagem para a fila de não processadas.
+Essa dead-letter queue é a funcionalidade adicional da Sprint 2. Desde a Parte A do Sprint 4,
+as contas sobrevivem ao reinício quando o diretório de dados é preservado.
 
 ## Relogio vetorial
 
@@ -86,7 +87,9 @@ Logs antigos da Sprint 1 usam `timestampLamport` e sao ignorados pela analise ve
 
 ## API
 
-As rotas bancárias exigem `Authorization: Bearer <token>`. Login e rotas do Bully são públicas para uso na rede de laboratório.
+As rotas bancárias exigem `Authorization: Bearer <token>`. Login, `GET /saude` e
+`GET /bully/lider` são públicos. As chamadas POST do Bully e todas as rotas `/2pc/**`
+exigem o cabeçalho `x-token-interno`. Esse token não libera acesso às contas.
 
 | Metodo | Rota | Funcao |
 |---|---|---|
@@ -135,10 +138,10 @@ iceibank/
 
 ## Limitacao conhecida
 
-Mensageria duravel impede que a mensagem desapareca quando o consumidor esta fora do ar, mas nao
-persiste as contas. Reiniciar uma agencia apaga suas contas. A fila de nao processadas preserva o
-evento que nao conseguiu ser aplicado, mas a consistencia financeira completa continua sendo
-tema da Sprint 4.
+A persistência já preserva as contas e seus donos, mas a transferência remota ainda debita
+antes de publicar no RabbitMQ. Uma queda entre essas etapas ainda pode deixar um débito sem
+crédito. A correção pelo 2PC depende das próximas partes do Sprint 4.
+O relógio vetorial e os identificadores de sincronização offline continuam em memória.
 
 ## Sprint 3 — eleição, Flutter e sincronização
 
@@ -214,4 +217,69 @@ Exemplo de resposta da agência 0:
 
 Essa consulta não exige JWT. As rotas bancárias continuam exigindo autenticação.
 Ela verifica somente a resposta da API; não testa o RabbitMQ nem as outras agências.
-A integração com o healthcheck do Docker Compose será feita na etapa dos containers.
+O Docker Compose usa essa rota no healthcheck de cada agência.
+
+
+## Parte A — Executar com Docker
+
+O backend continua em Java 21/Spring Boot. A organização de classes mantém as camadas
+anteriores; não é necessário criar arquivos Node.js para seguir o exemplo do roteiro.
+O app Flutter e o frontend continuam usando as portas 4000, 4001 e 4002.
+
+1. Instale e abra o Docker Desktop (inclui Docker Compose).
+2. Copie `.env.example` para `.env` e substitua o valor de `TOKEN_INTERNO` por um segredo local.
+   No PowerShell: `Copy-Item .env.example .env`. No macOS: `cp .env.example .env`.
+3. Execute na raiz do repositório:
+
+```bash
+docker compose up -d --build --wait
+docker compose ps
+```
+
+O Compose sobe as três agências e um RabbitMQ local, preservando a mensageria anterior.
+Cada agência tem um volume próprio em `/dados`, que guarda o estado JSON e os logs JSONL.
+A aplicação recusa iniciar sem `TOKEN_INTERNO`. Rodando fora do Docker, defina essa variável
+no terminal antes de iniciar o Java. `DATA_DIR` define o diretório dos dados, com padrão `data`.
+`PORTA_BASE`, `PORT`, `AGENCIAS_HOSTS` e `AGENCIA_URL_0` a `AGENCIA_URL_2` permitem ajustar a rede.
+
+O estado reúne `contas`, `coordenacoes` e `participacoes` em um arquivo por agência.
+As contas incluem o dono, o saldo e o valor reservado. O saque considera `saldo - reservado`.
+O código do protocolo que vai preencher as transações será acrescentado nas próximas partes.
+A gravação usa temporário, `FileChannel.force(true)` e renomeação atômica no mesmo diretório.
+Um erro de gravação restaura o estado anterior na memória. Um JSON inválido impede a inicialização.
+
+### Verificar persistência e acesso
+
+As contas continuam exigindo `id`, `nomeAluno` e JWT, como nas sprints anteriores.
+No PowerShell, por exemplo:
+
+```powershell
+Get-Date
+$login = Invoke-RestMethod http://localhost:4000/auth/login -Method Post -ContentType application/json -Body '{"login":"ana","senha":"senha123"}'
+$auth = @{ Authorization = "Bearer $($login.token)" }
+Invoke-RestMethod http://localhost:4000/contas -Method Post -Headers $auth -ContentType application/json -Body '{"id":0,"nomeAluno":"Ana","saldoInicial":1000}'
+docker compose restart agencia-0
+# Aguarde a agência ficar saudável e então consulte com o mesmo JWT.
+Invoke-RestMethod http://localhost:4000/contas/0 -Headers $auth
+```
+
+A consulta mantém `saldo` e `vetorAtual` e acrescenta `reservado` e `disponivel`.
+O dono continua podendo consultar a conta após reiniciar; outro usuário recebe 403.
+A consulta interna `GET /2pc/transacoes` recebe 401 sem o segredo e 200 com ele.
+`GET /bully/lider` permanece público para o Flutter.
+
+`docker compose down` mantém os volumes. A opção `down -v` os apaga e elimina os dados.
+O LocalStack está no profile `nuvem` e sua configuração será concluída na Parte F.
+As variáveis `FALHA_2PC_0`, `FALHA_2PC_1` e `FALHA_2PC_2` estão reservadas para a Parte D;
+a injeção de falhas ainda não está implementada.
+
+
+Para repetir a verificação completa da Parte A, com Python 3 instalado:
+
+```bash
+python3 scripts/verificar-parte-a.py
+```
+
+O script cria contas de demonstração, faz depósito e saque e reinicia e recria a agência 0.
+Também confere os códigos HTTP da proteção interna e da autorização bancária.
+Os resultados e as evidências estão em `evidencias/sprint4/`.

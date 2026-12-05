@@ -1,6 +1,8 @@
 package br.edu.iceibank.agencia.config;
 
 import br.edu.iceibank.agencia.security.JwtFiltro;
+import br.edu.iceibank.agencia.security.AutenticacaoInterna;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -15,11 +17,10 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 /**
- * Quem pode chamar o que (Parte F).
+ * Separa o acesso publico, o JWT bancario e o segredo das chamadas internas.
  *
- * Tres niveis de acesso:
- *   /auth/login              - publico, senao ninguem consegue o primeiro token;
- *   todo o restante          - so token de USUARIO (pessoa autenticada).
+ * Login, saude e consulta de lider sao publicos. Bully POST e 2PC usam o token
+ * interno. As operacoes bancarias continuam exigindo JWT de usuario.
  *
  * A sessao e STATELESS: o servidor nao guarda nada entre requisicoes. Toda a identidade vem
  * do token, a cada chamada. E o que permite as 3 agencias aceitarem o mesmo token sem
@@ -35,7 +36,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filtros(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filtros(HttpSecurity http,
+            @Value("${iceibank.token-interno}") String tokenInterno) throws Exception {
         http
             // Sem CSRF: API REST sem cookie de sessao. O ataque que o token CSRF previne
             // depende de o navegador anexar credencial sozinho, e aqui o token vai
@@ -48,6 +50,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/saude").permitAll()
                 .requestMatchers(HttpMethod.POST, "/bully/eleicao", "/bully/coordenador").permitAll()
                 .requestMatchers(HttpMethod.GET, "/bully/lider").permitAll()
+                // O filtro interno verifica o segredo antes destas rotas serem liberadas.
+                .requestMatchers("/2pc", "/2pc/**").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .anyRequest().hasRole("USUARIO"))
             .exceptionHandling(e -> e
@@ -55,7 +59,8 @@ public class SecurityConfig {
                     "Token ausente, invalido ou expirado."))
                 .accessDeniedHandler((req, res, ex) -> responder(res, 403,
                     "Token valido, mas sem permissao para esta operacao.")))
-            .addFilterBefore(jwtFiltro, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtFiltro, UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(new AutenticacaoInterna(tokenInterno), JwtFiltro.class);
 
         return http.build();
     }
