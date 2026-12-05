@@ -1,0 +1,15 @@
+2026-12-05T16:50:15-03:00
+
+Cenario: compose
+$ docker compose ps
+NAME                   IMAGE                    COMMAND                  SERVICE     CREATED         STATUS                   PORTS
+iceibank-agencia-0-1   iceibank-agencia:local   "java -jar agencia.j…"   agencia-0   7 seconds ago   Up 5 seconds (healthy)   0.0.0.0:4000->4000/tcp, [::]:4000->4000/tcp
+iceibank-agencia-1-1   iceibank-agencia:local   "java -jar agencia.j…"   agencia-1   7 seconds ago   Up 5 seconds (healthy)   0.0.0.0:4001->4001/tcp, [::]:4001->4001/tcp
+iceibank-agencia-2-1   iceibank-agencia:local   "java -jar agencia.j…"   agencia-2   7 seconds ago   Up 5 seconds (healthy)   0.0.0.0:4002->4002/tcp, [::]:4002->4002/tcp
+iceibank-rabbitmq-1    rabbitmq:4-alpine        "docker-entrypoint.s…"   rabbitmq    5 minutes ago   Up 5 minutes (healthy)   4369/tcp, 5671-5672/tcp, 15691-15692/tcp, 25672/tcp
+GET :4000/saude -> 200 {'status': 'OK', 'idAgencia': 0}
+GET :4001/saude -> 200 {'status': 'OK', 'idAgencia': 1}
+GET :4002/saude -> 200 {'status': 'OK', 'idAgencia': 2}
+Bully: as tres agencias reconhecem a lider 2
+
+Verificacoes concluidas sem falhas.

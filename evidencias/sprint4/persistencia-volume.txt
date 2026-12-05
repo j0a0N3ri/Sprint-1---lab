@@ -1,0 +1,27 @@
+2026-12-05T16:50:16-03:00
+
+Cenario: persistencia
+Agencia 0: conta 234837 criada com saldo 1000
+Agencia 1: conta 234838 criada com saldo 1000
+Agencia 2: conta 234839 criada com saldo 1000
+Antes: saldo=1015, reservado=0, disponivel=1015; outro usuario recebe 403
+$ docker compose restart agencia-0
+ Container iceibank-agencia-0-1 Restarting
+ Container iceibank-agencia-0-1 Started
+Depois: mesmo dono recebe 200; saldo=1015; outro usuario continua recebendo 403
+$ docker compose up -d --force-recreate --wait agencia-0
+ Container iceibank-rabbitmq-1 Running
+ Container iceibank-agencia-0-1 Recreate
+ Container iceibank-agencia-0-1 Recreated
+ Container iceibank-rabbitmq-1 Waiting
+ Container iceibank-rabbitmq-1 Healthy
+ Container iceibank-agencia-0-1 Starting
+ Container iceibank-agencia-0-1 Started
+ Container iceibank-rabbitmq-1 Waiting
+ Container iceibank-agencia-0-1 Waiting
+ Container iceibank-rabbitmq-1 Healthy
+ Container iceibank-agencia-0-1 Healthy
+Depois: mesmo dono recebe 200; saldo=1015; outro usuario continua recebendo 403
+OK: saldo e autorizacao sobreviveram ao reinicio e a recriacao do container
+
+Verificacoes concluidas sem falhas.

@@ -1,0 +1,13 @@
+2026-12-05T16:50:27-03:00
+
+Cenario: token
+Agencia 0: /2pc/transacoes sem token=401; token errado=401; correto=200
+  JWT sozinho nao libera 2PC; token interno nao libera contas; lider continua publico
+Agencia 1: /2pc/transacoes sem token=401; token errado=401; correto=200
+  JWT sozinho nao libera 2PC; token interno nao libera contas; lider continua publico
+Agencia 2: /2pc/transacoes sem token=401; token errado=401; correto=200
+  JWT sozinho nao libera 2PC; token interno nao libera contas; lider continua publico
+POST /bully/eleicao: sem token=401; correto=200
+POST /bully/coordenador: sem token=401; correto=200
+
+Verificacoes concluidas sem falhas.
