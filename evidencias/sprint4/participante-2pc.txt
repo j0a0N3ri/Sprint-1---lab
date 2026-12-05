@@ -1,0 +1,25 @@
+2026-12-05T19:01:03-03:00
+PREPARO repetido: reserva uma unica vez; saldo nao muda
+  conta 876624: saldo=1000, reservado=100, disponivel=900
+  saque de 901 recusado: a reserva protege os 100 prometidos
+REINICIO enquanto PREPARADO: promessa continua no volume
+ Container iceibank-agencia-0-1 Restarting
+ Container iceibank-agencia-0-1 Started
+  conta 876624: saldo=1000, reservado=100, disponivel=900
+  conta 876624: saldo=1000, reservado=100, disponivel=900
+  reserva mantida apos consulta sem decisao da coordenadora
+COMMIT enviado duas vezes: debito aplicado uma unica vez
+  conta 876624: saldo=900, reservado=0, disponivel=900
+  decisao contraditoria recusada com 409
+ABORT enviado duas vezes: libera a reserva sem alterar o saldo
+  conta 876624: saldo=900, reservado=100, disponivel=800
+  conta 876624: saldo=900, reservado=0, disponivel=900
+VOTO NAO: saldo insuficiente e conta inexistente
+  conta 876624: saldo=900, reservado=0, disponivel=900
+MESMA AGENCIA: DEBITO e CREDITO usam chaves diferentes
+  conta 876624: saldo=800, reservado=0, disponivel=800
+  conta 876627: saldo=100, reservado=0, disponivel=100
+ABORT antes do PREPARO: mensagem atrasada nao recria reserva
+  conta 876624: saldo=800, reservado=0, disponivel=800
+Participacoes verificadas: 7; nenhuma reserva pendente
+Verificacoes concluidas sem falhas.

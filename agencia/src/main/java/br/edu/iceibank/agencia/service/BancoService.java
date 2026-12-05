@@ -72,6 +72,8 @@ public class BancoService {
         return estado.consultar();
     }
 
+    EstadoDuravel estadoDuravel() { return estado; }
+
     synchronized void alterarEstado(Runnable mudanca) {
         estado.alterar(mudanca);
     }

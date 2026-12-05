@@ -690,3 +690,35 @@ estão indicadas no README.
 Compose consulta essa rota na porta de cada agência. Ele informa que a API responde, sem
 prometer que a mensageria ou o protocolo distribuído estão funcionando. A implementação da
 rota está no commit `14a8282`; a integração com os containers pertence à Parte A.
+
+
+## Parte B — Participante do 2PC
+
+1. **Promessa antes do SIM.** A coordenadora pode decidir COMMIT assim que recebe os votos.
+   Se o participante respondesse SIM antes de gravar e caísse nesse intervalo, voltaria sem
+   lembrar a operação nem sua reserva. O destino poderia receber o crédito sem que a origem
+   conseguisse cumprir o débito. A promessa precisa estar em disco antes da resposta.
+
+2. **Idempotência.** Repetir o preparo com os mesmos dados não cria outra reserva. Repetir
+   COMMIT não debita nem credita outra vez, e repetir ABORT não libera a reserva duas vezes.
+   Uma resposta pode se perder depois de a operação ter sido aplicada; nesse caso a coordenadora
+   precisa reenviar a mensagem. Por isso não podemos presumir que uma requisição chega só uma vez.
+   A implementação também recusa reutilizar um ID com dados diferentes e decisões contraditórias.
+
+3. **Timeout não é decisão.** Após o voto SIM, a coordenadora pode ter gravado COMMIT e enviado
+   a decisão ao outro participante. Abortar sozinho por demora deixaria um lado confirmado
+   e outro desfeito. O participante mantém a reserva e consulta a coordenadora original até
+   obter a decisão. Essa espera é o bloqueio conhecido do 2PC.
+
+4. **Reserva na fase 1.** Reservar mantém o saldo contábil e impede que o mesmo valor seja gasto
+   enquanto a transferência está pendente. Por exemplo, com saldo 100, duas transferências
+   concorrentes de 80 não podem votar SIM juntas: a primeira reserva 80 e a segunda encontra
+   apenas 20 disponíveis. Sem reserva, ambas leriam 100 e prometeriam um total de 160.
+   Debitar de imediato também criaria um efeito financeiro antes da decisão e exigiria desfazê-lo
+   no ABORT. Aqui o débito efetivo ocorre somente no COMMIT.
+
+A chave `txId:tipo` distingue os dois papéis quando origem e destino pertencem à mesma agência.
+Saldo, reserva, estado da participação e decisão final são gravados no mesmo arquivo atômico.
+A injeção de falhas tem um marcador durável para não repetir a queda a cada reinício.
+Nos testes unitários o encerramento é substituído por uma função controlada; os cenários
+com quedas reais do processo serão executados na etapa de recuperação do roteiro.

@@ -3,6 +3,7 @@ package br.edu.iceibank.agencia.service;
 import br.edu.iceibank.agencia.config.LimitesConfig;
 import br.edu.iceibank.agencia.exception.ErroDeNegocio;
 import br.edu.iceibank.agencia.model.Conta;
+import br.edu.iceibank.agencia.model.Participacao;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,7 +23,7 @@ class EstadoDuravelTest {
             Conta conta = new Conta(0, "Ana", new BigDecimal("100"), BigDecimal.ZERO, "ana");
             conta.reservar(new BigDecimal("30"));
             estado.contas.put(0, conta);
-            estado.participacoes.put("t1", Map.of("estado", "PREPARADA"));
+            estado.participacoes.put("t1", new Participacao("t1", 2, new Participacao.Operacao("DEBITO", 0, new BigDecimal("30")), "PREPARADO", null));
             estado.coordenacoes.put("t1", Map.of("estado", "PREPARANDO"));
         });
 
@@ -31,7 +32,7 @@ class EstadoDuravelTest {
         assertEquals(new BigDecimal("30"), recuperado.contas().get(0).getReservado());
         assertEquals(new BigDecimal("70"), recuperado.contas().get(0).getDisponivel());
         assertEquals("ana", recuperado.contas().get(0).getLoginDono());
-        assertEquals("PREPARADA", recuperado.participacoes().get("t1").get("estado"));
+        assertEquals("PREPARADO", recuperado.participacoes().get("t1").estado());
         assertEquals("PREPARANDO", recuperado.coordenacoes().get("t1").get("estado"));
     }
 
@@ -44,7 +45,7 @@ class EstadoDuravelTest {
         Files.createDirectory(pasta.resolve("estado-agencia-0.json.tmp"));
         assertThrows(java.io.UncheckedIOException.class, () -> estado.alterar(() -> {
             estado.contas.get(0).debitar(new BigDecimal("25"));
-            estado.participacoes.put("t1", Map.of("estado", "PREPARADA"));
+            estado.participacoes.put("t1", new Participacao("t1", 2, new Participacao.Operacao("DEBITO", 0, new BigDecimal("30")), "PREPARADO", null));
         }));
         assertArrayEquals(anterior, Files.readAllBytes(pasta.resolve("estado-agencia-0.json")));
         assertEquals(new BigDecimal("100"), estado.consultar().contas().get(0).getSaldo());

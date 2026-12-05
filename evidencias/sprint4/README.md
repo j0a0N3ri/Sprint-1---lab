@@ -38,6 +38,17 @@ python3 scripts/verificar-parte-a.py --cenario token
 
 ## Limite desta etapa
 
-As listas de coordenações e participações já fazem parte do arquivo durável e podem ser
-consultadas por `/2pc/transacoes`. Ainda não há votação, decisão nem recuperação do 2PC;
-essas funções pertencem às próximas partes do roteiro. O LocalStack não foi iniciado.
+Os arquivos da Parte A registram a validação da base de persistência e containers.
+O escopo implementado atualmente está descrito no README da raiz. O LocalStack não foi iniciado.
+
+
+## Parte B — Participante
+
+`participante-2pc.txt` contém a execução real de `python3 scripts/verificar-parte-b.py`.
+O script simula a coordenadora por chamadas internas. Isso verifica as rotas do participante;
+a coordenação automática das transferências será integrada na Parte C.
+
+`testes-java-parte-b.txt` registra o resumo da suíte após essa implementação. Os testes de
+consulta ao coordenador usam respostas controladas para COMMIT, indisponibilidade e ausência
+de decisão. O teste do marcador injeta uma função de encerramento controlada; não é uma
+captura de um processo real caindo. Os testes em containers reiniciam de fato a agência 0.

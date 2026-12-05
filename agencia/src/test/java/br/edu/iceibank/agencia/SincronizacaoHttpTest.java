@@ -28,6 +28,44 @@ class SincronizacaoHttpTest {
         registro.add("iceibank.data-dir", pasta::toString);
         registro.add("iceibank.token-interno", () -> "segredo-interno-dos-testes");
         registro.add("iceibank.bully.enabled", () -> "false");
+        registro.add("iceibank.participante.resolucao-enabled", () -> "false");
+    }
+
+    @Test
+    void participanteExigeSegredoValidaOperacaoERespeitaIdempotencia() throws Exception {
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(context)
+            .addFilters(context.getBean("springSecurityFilterChain", Filter.class)).build();
+        var usuario = mvc.perform(post("/auth/login").contentType("application/json")
+            .content("{\"login\":\"ana\",\"senha\":\"senha123\"}"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String jwt = "Bearer " + json.readTree(usuario).get("token").asString();
+        String segredo = "segredo-interno-dos-testes";
+        mvc.perform(post("/contas").header("Authorization", jwt).contentType("application/json")
+            .content("{\"id\":93,\"nomeAluno\":\"Ana\",\"saldoInicial\":1000}"))
+            .andExpect(status().isCreated());
+        String preparo = "{\"txId\":\"http-2pc\",\"coordenador\":2,\"operacao\":{\"tipo\":\"DEBITO\",\"idConta\":93,\"valor\":100}}";
+        mvc.perform(post("/2pc/preparar").contentType("application/json").content(preparo))
+            .andExpect(status().isUnauthorized());
+        mvc.perform(post("/2pc/preparar").header("x-token-interno", segredo)
+            .contentType("application/json").content(preparo.replace("DEBITO", "INVALIDO")))
+            .andExpect(status().isBadRequest());
+        mvc.perform(post("/2pc/preparar").header("x-token-interno", segredo)
+            .contentType("application/json").content(preparo))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.voto").value("SIM"));
+        mvc.perform(get("/contas/93").header("Authorization", jwt))
+            .andExpect(jsonPath("$.saldo").value(1000)).andExpect(jsonPath("$.reservado").value(100));
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post("/2pc/decidir").header("x-token-interno", segredo)
+                .contentType("application/json").content("{\"txId\":\"http-2pc\",\"decisao\":\"COMMIT\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.ok").value(true));
+        }
+        mvc.perform(get("/contas/93").header("Authorization", jwt))
+            .andExpect(jsonPath("$.saldo").value(900)).andExpect(jsonPath("$.reservado").value(0));
+        mvc.perform(post("/2pc/decidir").header("x-token-interno", segredo)
+            .contentType("application/json").content("{\"txId\":\"http-2pc\",\"decisao\":\"ABORT\"}"))
+            .andExpect(status().isConflict());
+        mvc.perform(get("/2pc/status/nao-coordenada").header("x-token-interno", segredo))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.decisao").value(org.hamcrest.Matchers.nullValue()));
     }
 
     @Test

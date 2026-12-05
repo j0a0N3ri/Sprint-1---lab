@@ -1,11 +1,11 @@
-# ICEIBank — Sprint 4 (Parte A)
+# ICEIBank — Sprint 4 (Partes A e B)
 
 Banco simplificado dividido em tres agencias independentes. As contas sao particionadas entre
 as agencias, as rotas HTTP sao protegidas por JWT e as transferencias remotas usam RabbitMQ.
 Cada evento recebe um relogio vetorial, que permite distinguir causalidade de concorrencia.
 
 Projeto individual da disciplina de Laboratorio de Desenvolvimento de Aplicacoes Moveis e
-Distribuidas. A Parte A do Sprint 4 acrescenta persistência, containers e proteção das rotas internas. O fluxo de transferência ainda é o do Sprint 2; o 2PC será integrado nas próximas partes.
+Distribuidas. A Parte A do Sprint 4 acrescenta persistência, containers e proteção das rotas internas. A Parte B implementa o participante do 2PC. O endpoint público de transferência ainda usa o fluxo do Sprint 2; a coordenação automática será integrada na Parte C.
 
 ## Requisitos
 
@@ -244,7 +244,8 @@ no terminal antes de iniciar o Java. `DATA_DIR` define o diretório dos dados, c
 
 O estado reúne `contas`, `coordenacoes` e `participacoes` em um arquivo por agência.
 As contas incluem o dono, o saldo e o valor reservado. O saque considera `saldo - reservado`.
-O código do protocolo que vai preencher as transações será acrescentado nas próximas partes.
+O participante da Parte B registra suas promessas e decisões nesse mesmo arquivo.
+A coordenação automática das transferências será acrescentada na Parte C.
 A gravação usa temporário, `FileChannel.force(true)` e renomeação atômica no mesmo diretório.
 Um erro de gravação restaura o estado anterior na memória. Um JSON inválido impede a inicialização.
 
@@ -270,8 +271,8 @@ A consulta interna `GET /2pc/transacoes` recebe 401 sem o segredo e 200 com ele.
 
 `docker compose down` mantém os volumes. A opção `down -v` os apaga e elimina os dados.
 O LocalStack está no profile `nuvem` e sua configuração será concluída na Parte F.
-As variáveis `FALHA_2PC_0`, `FALHA_2PC_1` e `FALHA_2PC_2` estão reservadas para a Parte D;
-a injeção de falhas ainda não está implementada.
+As variáveis `FALHA_2PC_0`, `FALHA_2PC_1` e `FALHA_2PC_2` selecionam os pontos de queda
+implementados na Parte B. A demonstração completa de falhas pertence à Parte D.
 
 
 Para repetir a verificação completa da Parte A, com Python 3 instalado:
@@ -283,3 +284,66 @@ python3 scripts/verificar-parte-a.py
 O script cria contas de demonstração, faz depósito e saque e reinicia e recria a agência 0.
 Também confere os códigos HTTP da proteção interna e da autorização bancária.
 Os resultados e as evidências estão em `evidencias/sprint4/`.
+
+
+## Parte B — Participante do 2PC
+
+As rotas abaixo exigem `x-token-interno`; as rotas de contas continuam exigindo JWT.
+
+| Método | Rota | Comportamento |
+|---|---|---|
+| POST | `/2pc/preparar` | Valida a operação, persiste a promessa e devolve SIM ou NAO |
+| POST | `/2pc/decidir` | Aplica COMMIT ou ABORT uma única vez |
+| GET | `/2pc/transacoes` | Lista coordenações, participações e o vetor da agência |
+| GET | `/2pc/status/{txId}` | Consulta a decisão registrada pela coordenadora |
+
+Exemplo de preparo, sem precisar enviar vetor:
+
+```json
+{"txId":"teste-1","operacao":{"tipo":"DEBITO","idConta":0,"valor":100},"coordenador":2}
+```
+
+Exemplo de decisão:
+
+```json
+{"txId":"teste-1","decisao":"COMMIT"}
+```
+
+Use uma conta já criada com o usuário autenticado. O `txId` aceita até 128 letras, números,
+hífens ou sublinhados e começa com letra ou número. Os tipos são `DEBITO` e `CREDITO`.
+Um ID repetido com outros dados recebe 409; uma operação inválida recebe 400.
+COMMIT desconhecido ou uma decisão que contradiz a decisão final também recebem 409.
+ABORT desconhecido é lembrado em disco para impedir um preparo atrasado de reservar dinheiro.
+
+O preparo do débito mantém o saldo, aumenta o reservado e reduz o disponível. Somente
+COMMIT debita a conta. ABORT libera a reserva. A chave `txId:tipo` permite que a mesma agência
+prepare o débito de uma conta e o crédito de outra, aplicando ambos na mesma gravação atômica.
+
+A cada três segundos, o participante consulta a coordenadora original para resolver promessas
+PREPARADAS. A consulta tem timeout de dois segundos e leva o segredo interno. Falta de resposta
+ou ausência de decisão mantém a reserva. A líder atual não substitui a coordenadora da transação.
+O servidor ainda não coordena transferências nesta etapa; `/2pc/status/{txId}` devolve decisão
+nula quando não há registro de coordenação. Isso não autoriza o participante a abortar sozinho.
+`/2pc/coordenar` será acrescentado junto da coordenadora na Parte C.
+
+Para repetir a demonstração manual solicitada pelo roteiro, depois de reconstruir as imagens:
+
+```bash
+docker compose up -d --build --wait
+python3 scripts/verificar-parte-b.py
+```
+
+O script faz preparo repetido, reinicia uma agência com reserva, aplica COMMIT e ABORT duas
+vezes, verifica voto NAO e testa débito e crédito na mesma agência. Ele consulta os saldos com
+JWT e não imprime o segredo. Os resultados ficam em `evidencias/sprint4/participante-2pc.txt`.
+
+### Pontos de queda do participante
+
+- `participante-apos-votar`: após persistir a promessa e antes de responder SIM.
+- `participante-antes-de-aplicar`: após receber a decisão e antes de gravar seus efeitos.
+
+Defina, por exemplo, `FALHA_2PC_0=participante-apos-votar` no `.env` e recrie a agência 0 para
+aplicar a variável. O processo termina com código 1 e o Compose reinicia o container.
+O marcador `falha-0-participante-apos-votar.consumida` fica no volume e impede quedas em loop.
+Para repetir a injeção, é necessário remover somente esse marcador depois de resolver as
+transações do teste. Não apague o arquivo de estado nem o volume.

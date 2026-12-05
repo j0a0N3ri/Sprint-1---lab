@@ -1,6 +1,7 @@
 package br.edu.iceibank.agencia.service;
 
 import br.edu.iceibank.agencia.model.Conta;
+import br.edu.iceibank.agencia.model.Participacao;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
@@ -20,11 +21,14 @@ public class EstadoDuravel {
     private final ObjectMapper json = JsonMapper.builder().build();
     final Map<Integer, Conta> contas = new LinkedHashMap<>();
     final Map<String, Map<String, Object>> coordenacoes = new LinkedHashMap<>();
-    final Map<String, Map<String, Object>> participacoes = new LinkedHashMap<>();
+    final Map<String, Participacao> participacoes = new LinkedHashMap<>();
+    // Lembra ABORT mesmo se a decisao chegar antes do pedido de preparar.
+    final Map<String, String> decisoesParticipante = new LinkedHashMap<>();
 
     public record Dados(Map<Integer, Conta> contas,
                         Map<String, Map<String, Object>> coordenacoes,
-                        Map<String, Map<String, Object>> participacoes) {}
+                        Map<String, Participacao> participacoes,
+                        Map<String, String> decisoesParticipante) {}
 
     public EstadoDuravel(int idAgencia, Path pasta) {
         caminho = pasta.resolve("estado-agencia-" + idAgencia + ".json");
@@ -54,7 +58,7 @@ public class EstadoDuravel {
     }
 
     private byte[] serializar() {
-        return json.writeValueAsBytes(new Dados(contas, coordenacoes, participacoes));
+        return json.writeValueAsBytes(new Dados(contas, coordenacoes, participacoes, decisoesParticipante));
     }
 
     private void restaurar(byte[] bytes) {
@@ -65,6 +69,9 @@ public class EstadoDuravel {
         contas.clear(); contas.putAll(dados.contas());
         coordenacoes.clear(); coordenacoes.putAll(dados.coordenacoes());
         participacoes.clear(); participacoes.putAll(dados.participacoes());
+        decisoesParticipante.clear();
+        // Arquivos da Parte A ainda nao tinham este campo.
+        if (dados.decisoesParticipante() != null) decisoesParticipante.putAll(dados.decisoesParticipante());
     }
 
     private void salvar() {
