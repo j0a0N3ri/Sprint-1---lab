@@ -125,9 +125,9 @@ window.View = (function () {
     caixa.innerHTML = '';
 
     var linhas = [];
-    linhas.push(entreAgencias
+    linhas.push(resposta.mensagem || (entreAgencias
       ? 'Transferencia ENTRE AGENCIAS concluida (destino: Agencia ' + resposta.agenciaDestino + ')'
-      : 'Transferencia LOCAL concluida (mesma agencia)');
+      : 'Transferencia LOCAL concluida (mesma agencia)'));
     linhas.push(
       'Relogio vetorial no momento da operacao: [' + resposta.timestampVetorial.join(', ') + ']');
     if (resposta.saldoOrigem !== undefined) {

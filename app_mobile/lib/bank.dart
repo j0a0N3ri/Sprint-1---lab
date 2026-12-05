@@ -54,6 +54,7 @@ class Bank extends ChangeNotifier {
     String path, {
     Json? body,
     bool auth = true,
+    Duration timeout = const Duration(seconds: 2),
   }) async {
     final request = http.Request(
       body == null ? 'GET' : 'POST',
@@ -68,7 +69,7 @@ class Bank extends ChangeNotifier {
     }
     final response = await (() async => http.Response.fromStream(
       await _client.send(request),
-    ))().timeout(const Duration(seconds: 2));
+    ))().timeout(timeout);
     final decoded = jsonDecode(response.body);
     if (response.statusCode >= 400) {
       if (auth && response.statusCode == 401) _token = null;
@@ -247,13 +248,23 @@ class Bank extends ChangeNotifier {
       if (queue.isNotEmpty) {
         throw const FormatException('Aguarde a sincronização da conta.');
       }
-      final result = await _call(
-        id % 3,
-        '/transferencias',
-        body: {'idOrigem': id, 'idDestino': destination, 'valor': cents / 100},
-      );
-      notice = result['mensagem'] as String?;
-      await refreshAccount();
+      try {
+        final result = await _call(
+          id % 3,
+          '/transferencias',
+          body: {'idOrigem': id, 'idDestino': destination, 'valor': cents / 100},
+          timeout: const Duration(seconds: 20),
+        );
+        notice = result['mensagem'] as String?;
+        await refreshAccount();
+      } on Exception catch (error) {
+        if (_transport(error)) {
+          throw const FormatException(
+            'Não foi possível confirmar a transferência. Consulte os saldos antes de repetir.',
+          );
+        }
+        rethrow;
+      }
       return;
     }
     final snapshot = cache[id];
