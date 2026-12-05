@@ -196,3 +196,22 @@ e permite descartar a fila bloqueada. O cache e a fila sobrevivem ao fechamento 
 app. Uma sessão válida precisa ser iniciada online.
 
 Os detalhes de validação e os cenários de captura estão em [evidencias/sprint3/README.md](evidencias/sprint3/README.md).
+
+
+## Sprint 4 — Consulta de saúde
+
+A rota pública `GET /saude` verifica se a API da agência está respondendo:
+
+```bash
+curl http://localhost:4000/saude
+```
+
+Exemplo de resposta da agência 0:
+
+```json
+{"status":"OK","idAgencia":0}
+```
+
+Essa consulta não exige JWT. As rotas bancárias continuam exigindo autenticação.
+Ela verifica somente a resposta da API; não testa o RabbitMQ nem as outras agências.
+A integração com o healthcheck do Docker Compose será feita na etapa dos containers.

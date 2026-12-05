@@ -23,6 +23,19 @@ class SincronizacaoHttpTest {
     @Autowired ObjectMapper json;
 
     @Test
+    void consultaSaudeSemLoginMasMantemContasProtegidas() throws Exception {
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(context)
+            .addFilters(context.getBean("springSecurityFilterChain", Filter.class)).build();
+
+        mvc.perform(get("/saude"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("OK"))
+            .andExpect(jsonPath("$.idAgencia").value(0));
+        mvc.perform(get("/contas")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/saude")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void rejeitaVetorAntigoEAplicaUmaVezComVetorAtual() throws Exception {
         MockMvc mvc = MockMvcBuilders.webAppContextSetup(context)
             .addFilters(context.getBean("springSecurityFilterChain", Filter.class)).build();
