@@ -92,11 +92,14 @@ public class BullyService {
     public void receber(Coordenador mensagem) {
         enfileirar(() -> {
             int[] vetor = relogio.aoReceber(mensagem.vetorEnvio());
-            if (mensagem.liderId() >= id && (lider == null || mensagem.liderId() >= lider)) {
-                lider = mensagem.liderId();
-                esperarCoordenadorAte = 0;
-                registrar("LIDER_ANUNCIADO", vetor, Map.of("liderId", lider, "agencia", id));
+            if (mensagem.liderId() < id) {
+                registrar("LIDER_MENOR_REJEITADO", vetor, Map.of("liderId", mensagem.liderId(), "agencia", id));
+                eleger();
+                return;
             }
+            lider = mensagem.liderId();
+            esperarCoordenadorAte = 0;
+            registrar("LIDER_ANUNCIADO", vetor, Map.of("liderId", lider, "agencia", id));
         });
     }
 

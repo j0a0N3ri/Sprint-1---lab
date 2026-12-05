@@ -61,6 +61,15 @@ class BullyServiceTest {
             }
             System.out.println("Bully com transporte de teste: 0 → 1 → 2 durante a subida.");
 
+            // Um anuncio antigo de 0 nao pode tirar a lideranca da agencia 2.
+            nos.get(2).receber(new BullyService.Coordenador(0, new int[]{1, 0, 0}));
+            aguardar(() -> {
+                try {
+                    return java.nio.file.Files.readString(logs.resolve("eventos-agencia-2.jsonl"))
+                        .contains("LIDER_MENOR_REJEITADO") && Objects.equals(nos.get(2).estado().liderAtual(), 2);
+                } catch (java.io.IOException e) { return false; }
+            });
+
             ativas.remove(2);
             nos.get(2).fechar();
             aguardar(() -> ativas.values().stream().allMatch(no -> Objects.equals(no.estado().liderAtual(), 1)));
