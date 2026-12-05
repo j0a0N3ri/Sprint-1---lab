@@ -5,8 +5,8 @@ __pycache__/
 target/
 build/
 
-# Logs gerados em runtime
-agencia/data/*.jsonl
+# Estado e logs locais das agencias
+agencia/data/
 
 # Credenciais locais
 .env
@@ -14,3 +14,6 @@ agencia/data/*.jsonl
 
 # Sistema
 .DS_Store
+
+# Pacote gerado das funcoes Lambda
+serverless/build/
