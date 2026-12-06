@@ -274,7 +274,7 @@ A consulta interna `GET /2pc/transacoes` recebe 401 sem o segredo e 200 com ele.
 `GET /bully/lider` permanece público para o Flutter.
 
 `docker compose down` mantém os volumes. A opção `down -v` os apaga e elimina os dados.
-O LocalStack está no profile `nuvem`; a configuração e os testes pendentes estão na Parte F abaixo.
+O LocalStack está no profile `nuvem`; a configuração e os resultados estão na Parte F abaixo.
 As variáveis `FALHA_2PC_0`, `FALHA_2PC_1` e `FALHA_2PC_2` selecionam os pontos de queda
 implementados na Parte B. A demonstração completa de falhas pertence à Parte D.
 
@@ -457,10 +457,11 @@ PREPARANDO no coordenador foi confirmado separadamente pelo volume, como explica
 
 ## Parte F — Comprovantes na nuvem local
 
-Implementação preparada em 2026-12-06. Os 70 testes Java e os 7 testes das Lambdas passaram.
-O fluxo completo no LocalStack ainda não foi executado: falta configurar o token pessoal
-no `.env`. Não há evidência de SNS → SQS → Lambda → S3/DynamoDB nem da API Gateway em execução.
-Os testes com clientes simulados não substituem essa verificação.
+Implementação e fluxo completo validados no LocalStack real em 2026-12-06.
+Passaram 70 testes Java, 7 testes unitários das Lambdas e a verificação integrada:
+SNS → SQS → Lambda → S3/DynamoDB, API Gateway com 200/404, idempotência, lote parcial,
+transferência com nuvem parada e recuperação dos cenários 2 e 3 com SNS ativo.
+O healthcheck usa Python porque a imagem oficial escolhida não contém `curl`.
 
 Requisitos adicionais: Docker Desktop, Python 3, Node.js 22+ e npm. Crie a conta Hobby
 no LocalStack e coloque no `.env` ignorado pelo Git:
@@ -524,10 +525,17 @@ LocalStack esteja parado, reconstrói as agências com SNS ativo e testa apenas 
 publicação. Ela não valida a geração de comprovantes. O SNS é ativado no ambiente do script;
 para manter a configuração nos próximos comandos Compose, preencha também o `.env`.
 
-As evidências de execução completa ainda pendentes são `localstack-saude.png`,
-`comprovante-s3-dynamo.png` e `api-comprovante.png`, além da repetição das quedas com a nuvem disponível.
+As capturas reais são `localstack-saude.png`, `comprovante-s3-dynamo.png`,
+`api-comprovante.png` e `nuvem-fora-do-ar.png`. Elas revisam as saídas registradas, com
+datas da execução e da captura. Os dados completos estão em `nuvem-resultados.json`,
+`nuvem-consultas.json` e `nuvem-execucao.txt`; as quedas, em `falha-cenario-2-nuvem*`
+e `falha-cenario-3-nuvem*`.
 
 Foi executada a verificação isolada sem nuvem em 2026-12-06: HTTP 200 COMMIT, saldos
 990 e 10, nenhuma reserva e log `NUVEM_PUBLICACAO_FALHOU`. Os resultados e a captura
-real do Terminal estão em `evidencias/sprint4/nuvem-*`. Isso não comprova o ciclo completo
-de parar/reiniciar um LocalStack antes operante.
+real do Terminal foram preservados em `nuvem-indisponivel.json` e
+`nuvem-indisponivel-inicial.png`. O ciclo completo foi validado em seguida e está
+em `nuvem-resultados.json`.
+
+API da última execução: `http://localhost:4566/_aws/execute-api/pwnei0wmsp/local/comprovantes/{txId}`.
+Após reiniciar o LocalStack e recriar recursos, o identificador da API pode mudar.

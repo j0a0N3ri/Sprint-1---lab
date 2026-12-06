@@ -28,4 +28,7 @@ falha ao consultar comprovante tx-1 Error
 
 ZIPs: handlers importados no container public.ecr.aws/lambda/nodejs:22 com dependencias empacotadas.
 Shell: sh -n localstack/init.sh passou; politica SQS parseada como JSON externo/interno.
-Pendentes: recursos reais LocalStack, SNS/SQS/Lambda, API Gateway e regressao D com nuvem operante.
+Pendentes no registro inicial, antes da configuracao do token: recursos reais LocalStack, SNS/SQS/Lambda, API Gateway e regressao D com nuvem operante.
+
+Atualizacao em 2026-12-06: fluxo real LocalStack e regressao D concluidos.
+Consulte nuvem-resultados.json e nuvem-execucao.txt.

@@ -81,7 +81,7 @@ services:
       AWS_DEFAULT_REGION: us-east-1
       LAMBDA_DOCKER_NETWORK: iceibank-rede
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:4566/_localstack/health"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4566/_localstack/health', timeout=3).read()"]
       interval: 10s
       timeout: 5s
       retries: 10

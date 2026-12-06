@@ -1,0 +1,460 @@
+Segunda execucao do init no mesmo LocalStack, em 2026-12-06.
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+Criando topico e fila...
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+Criando bucket e tabela...
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+Configurando permissoes das Lambdas...
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+Configurando Lambda gerar-comprovante...
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+Configurando Lambda consultar-comprovante...
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+Configurando API Gateway...
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+============================================================================
+  WARNING: 'awslocal' is deprecated. Use 'lstk aws' instead.
+============================================================================
+
+  'awslocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk aws':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'awslocal'...
+
+API_ID=pwnei0wmsp
+API_URL=http://localhost:4566/_aws/execute-api/pwnei0wmsp/local/comprovantes/{txId}
+Recursos configurados.
+
+Depois dela, as consultas reais preservaram os dois comprovantes.

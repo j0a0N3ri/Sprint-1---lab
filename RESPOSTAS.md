@@ -990,10 +990,15 @@ o empacotamento e o script de recursos LocalStack. Passaram 70 testes Java e 7 t
 unitários das funções. Os dois ZIPs carregaram seus handlers no container oficial Node.js 22.
 Isso verifica o pacote e suas dependências, sem equivaler à execução da Lambda no emulador.
 
-**Pendente:** token pessoal `LOCALSTACK_AUTH_TOKEN` no `.env`. Ainda não foram executados o
-fluxo completo SNS/SQS/Lambda, a consulta via API Gateway e os cenários 2 e 3 com a nuvem
-operante. Não há prints desses resultados. O script `scripts/verificar-parte-f.py` está
-preparado para verificar esses requisitos; sua execução completa também permanece pendente.
+O token foi configurado localmente e o fluxo completo foi executado no LocalStack real
+em 2026-12-06, com Lambdas efetivamente executadas pelo emulador. O primeiro ensaio
+revelou que a imagem oficial não contém `curl`: o healthcheck foi corrigido para usar
+Python. Depois disso, `scripts/verificar-parte-f.py` concluiu sem falhas.
+O `init.sh` também foi executado novamente no mesmo emulador, sem perder os comprovantes
+(`nuvem-init-repetido.txt` e as consultas posteriores em `nuvem-consultas.json`).
+A imagem emitiu aviso de depreciação do `awslocal`, mas os comandos terminaram com sucesso;
+foi mantida a convenção do roteiro, e o aviso está preservado no registro.
+As verificações antes pendentes foram concluídas; os resultados estão abaixo.
 
 ### Transferência com a nuvem indisponível
 
@@ -1003,11 +1008,54 @@ COMMIT. As contas de teste ficaram com 990 e 10, soma 1000 e reservas zeradas.
 A agência 2 registrou `NUVEM_PUBLICACAO_FALHOU`, com `SdkClientException`.
 O build Docker concluiu e as três agências ficaram saudáveis.
 
-Evidências reais: `nuvem-indisponivel.json`, `nuvem-fora-do-ar.txt`, `nuvem-fora-do-ar.png`
+Evidências reais: `nuvem-indisponivel.json`, `nuvem-fora-do-ar.txt`, `nuvem-indisponivel-inicial.png`
 e `nuvem-testes.txt`. A imagem é uma captura real do Terminal revisando os registros,
 com data original e data da captura visíveis. Esse teste comprova o isolamento da falha
 de publicação, mas não o cenário completo de parar/reiniciar uma nuvem antes operante
-nem a ausência de comprovante após seu retorno. Esses passos ainda dependem do token.
+nem a ausência de comprovante após seu retorno. Esses passos foram exercitados
+na execução completa registrada a seguir.
+
+### Fluxo completo no LocalStack real
+
+Início: 2026-12-06T18:00:09-03:00. As duas transferências iniciais passaram pela cadeia
+SNS → SQS → Lambda `gerar-comprovante` → S3/DynamoDB e foram consultadas pelo API Gateway.
+Depois de reiniciar o emulador e recriar os recursos, novos comprovantes foram gerados:
+
+| Resultado | txId consultável após a execução |
+|---|---|
+| COMMIT | `04c9af2d-f4a8-47e8-a7cf-9b06fc10449d` |
+| ABORT | `0fc8e03f-d43d-40cb-abf2-6909a6e63bd7` |
+
+A API devolveu HTTP 200 com o mesmo JSON do S3 e HTTP 404 para um identificador inexistente.
+A leitura direta do DynamoDB confirmou o índice e o mesmo `emitidoEm` do S3.
+A invocação real da Lambda com uma mensagem duplicada e outra inválida retornou somente
+`invalida` em `batchItemFailures`; o primeiro comprovante e o índice permaneceram iguais.
+
+Com o LocalStack parado, a transferência `24d15077-1d08-4db0-8a02-5c8d1d00f157` retornou
+HTTP 200 COMMIT. Os saldos das duas contas ficaram em 890 e 110, soma 1000, sem reservas.
+A coordenadora registrou `NUVEM_PUBLICACAO_FALHOU`. Depois de reiniciar o emulador e
+recriar os recursos, a consulta desse `txId` retornou 404: não existe reenvio dos eventos
+perdidos. O reinício também recriou a API com outro ID. Isso não interfere nos dados
+bancários persistidos nos volumes das agências.
+
+### Repetição das falhas com SNS ativo
+
+| Cenário | Cliente | Decisão final | Soma antes/depois | Reservas finais |
+|---|---|---|---|---|
+| 2 | 422 | ABORT | 22845 / 22845 | 0 |
+| 3 | 503 | ABORT | 23845 / 23845 | 0 |
+
+O cenário 2 derrubou o participante depois do voto; o ABORT liberou a promessa após o
+reinício. O cenário 3 derrubou a coordenadora antes da decisão e sua recuperação fez
+aborto presumido. Não sobraram participações PREPARADO. Os arquivos
+`falha-cenario-2-nuvem.json`, `falha-cenario-3-nuvem.json` e seus logs preservam os detalhes.
+A recuperação por aborto presumido não publica um novo evento SNS; a cobertura financeira
+da recuperação e a garantia de emissão de comprovantes são propriedades distintas.
+
+Evidências: `nuvem-resultados.json`, `nuvem-consultas.json`, `nuvem-execucao.txt`,
+`localstack-saude.png`, `comprovante-s3-dynamo.png`, `api-comprovante.png` e
+`nuvem-fora-do-ar.png`. As quatro imagens são capturas reais do Terminal revisando
+as saídas verificadas, com datas da execução, das consultas e da captura visíveis.
 
 ### Perguntas — Parte F
 

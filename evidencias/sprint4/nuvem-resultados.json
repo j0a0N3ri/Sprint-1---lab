@@ -1,0 +1,90 @@
+{
+  "inicio": "2026-12-06T18:00:09-03:00",
+  "modo": "LocalStack real",
+  "api": "http://localhost:4566/_aws/execute-api/pwnei0wmsp/local/comprovantes/{txId}",
+  "comprovantes": [
+    {
+      "txId": "e8fd3b52-3c2d-4afb-9d73-ff1b61f20585",
+      "resultado": "COMMIT",
+      "idOrigem": 3003291,
+      "idDestino": 3003292,
+      "valor": 100,
+      "coordenador": 2,
+      "decididaEm": "2026-12-06T21:01:03.587925965Z",
+      "emitidoEm": "2026-12-06T21:01:08.962Z",
+      "mensagem": "Transferencia confirmada."
+    },
+    {
+      "txId": "bb4d7fcc-115b-475c-a93d-8b56e4f4c2bb",
+      "resultado": "ABORT",
+      "idOrigem": 3003291,
+      "idDestino": 3003292,
+      "valor": 1001,
+      "coordenador": 2,
+      "decididaEm": "2026-12-06T21:01:03.657985965Z",
+      "emitidoEm": "2026-12-06T21:01:09.040Z",
+      "mensagem": "Transferencia nao realizada."
+    }
+  ],
+  "lote_parcial": "apenas invalida",
+  "idempotencia": true,
+  "tx_sem_nuvem": "24d15077-1d08-4db0-8a02-5c8d1d00f157",
+  "contas": [
+    {
+      "id": 3003291,
+      "nomeAluno": "Teste nuvem",
+      "saldo": 890,
+      "reservado": 0,
+      "disponivel": 890,
+      "vetorAtual": [
+        23,
+        21,
+        41
+      ]
+    },
+    {
+      "id": 3003292,
+      "nomeAluno": "Teste nuvem",
+      "saldo": 110,
+      "reservado": 0,
+      "disponivel": 110,
+      "vetorAtual": [
+        20,
+        24,
+        42
+      ]
+    }
+  ],
+  "falha_publicacao": [
+    "agencia-2-1  | [Vetor [23, 24, 47]] NUVEM_PUBLICACAO_FALHOU {\"agencia\":\"agencia-2\",\"tipo\":\"NUVEM_PUBLICACAO_FALHOU\",\"timestampVetorial\":[23,24,47],\"horaParede\":\"2026-12-06T21:01:22.502157126Z\",\"detalhes\":{\"erro\":\"SdkClientException\",\"txId\":\"24d15077-1d08-4db0-8a02-5c8d1d00f157\"}}"
+  ],
+  "sem_reenvio_apos_reinicio": true,
+  "comprovantes_finais": [
+    {
+      "txId": "04c9af2d-f4a8-47e8-a7cf-9b06fc10449d",
+      "resultado": "COMMIT",
+      "idOrigem": 3003291,
+      "idDestino": 3003292,
+      "valor": 10,
+      "coordenador": 2,
+      "decididaEm": "2026-12-06T21:01:59.392841921Z",
+      "emitidoEm": "2026-12-06T21:02:01.912Z",
+      "mensagem": "Transferencia confirmada."
+    },
+    {
+      "txId": "0fc8e03f-d43d-40cb-abf2-6909a6e63bd7",
+      "resultado": "ABORT",
+      "idOrigem": 3003291,
+      "idDestino": 3003292,
+      "valor": 1001,
+      "coordenador": 2,
+      "decididaEm": "2026-12-06T21:01:59.452098088Z",
+      "emitidoEm": "2026-12-06T21:02:01.973Z",
+      "mensagem": "Transferencia nao realizada."
+    }
+  ],
+  "cenarios_d_repetidos": [
+    2,
+    3
+  ]
+}
