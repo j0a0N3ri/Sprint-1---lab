@@ -75,7 +75,8 @@ class EstadoDuravelTest {
         banco.alterarEstado(() -> banco.buscarConta(0).reservar(new BigDecimal("80")));
         BancoService reiniciado = novoBanco();
         assertEquals("ana", reiniciado.buscarConta(0).getLoginDono());
-        assertThrows(ErroDeNegocio.class, () -> reiniciado.sacar(0, new BigDecimal("41")));
+        var erro = assertThrows(ErroDeNegocio.class, () -> reiniciado.sacar(0, new BigDecimal("41")));
+        assertEquals(422, erro.getStatus().value());
         reiniciado.sacar(0, new BigDecimal("40"));
         assertEquals(new BigDecimal("80"), novoBanco().consultarSaldo(0).saldo());
         assertEquals(BigDecimal.ZERO, novoBanco().consultarSaldo(0).disponivel());

@@ -6,6 +6,7 @@ import br.edu.iceibank.agencia.exception.ErroDeNegocio;
 import br.edu.iceibank.agencia.model.Conta;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
@@ -214,7 +215,7 @@ public class BancoService {
         }
 
         if (!conta.temSaldoPara(valor)) {
-            throw ErroDeNegocio.requisicaoInvalida("Saldo insuficiente.");
+            throw new ErroDeNegocio(HttpStatus.UNPROCESSABLE_ENTITY, "Saldo insuficiente.");
         }
 
         int[] ts = relogio.eventoLocal();
