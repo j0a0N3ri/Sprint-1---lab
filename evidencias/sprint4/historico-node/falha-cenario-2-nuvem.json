@@ -1,0 +1,47 @@
+{
+  "cenario": 2,
+  "inicio": "2026-12-06T18:02:08-03:00",
+  "origem": 1529046,
+  "destino": 1529047,
+  "antes": {
+    "soma_global": "22845",
+    "reserva_global": "0",
+    "participacoes_preparadas": 0
+  },
+  "cliente": {
+    "http": 422,
+    "corpo": {
+      "txId": "e72f8a5b-2e5e-49ff-8d2c-ec55cc753fd0",
+      "resultado": "ABORT",
+      "motivos": [
+        "Agencia nao respondeu ou enviou um voto invalido."
+      ],
+      "pendentesDeConfirmacao": [
+        0
+      ],
+      "mensagem": "Transferencia abortada: Agencia nao respondeu ou enviou um voto invalido.",
+      "erro": "Transferencia abortada: Agencia nao respondeu ou enviou um voto invalido.",
+      "tipo": "ENTRE_AGENCIAS",
+      "agenciaDestino": 1,
+      "timestampVetorial": [
+        34,
+        47,
+        87
+      ]
+    }
+  },
+  "txId": "e72f8a5b-2e5e-49ff-8d2c-ec55cc753fd0",
+  "decisao": "ABORT",
+  "depois": {
+    "soma_global": "22845",
+    "reserva_global": "0",
+    "participacoes_preparadas": 0
+  },
+  "saldos_teste": [
+    "1000",
+    "0"
+  ],
+  "resolvida_por_consulta": true,
+  "aborto_presumido": false,
+  "sucesso": true
+}

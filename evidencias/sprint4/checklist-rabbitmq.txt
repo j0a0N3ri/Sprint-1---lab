@@ -1,0 +1,9 @@
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	consumers	messages_ready
+fila-agencia-2	1	0
+fila-agencia-1	1	0
+fila-agencia-2.nao-processadas	0	0
+fila-agencia-0.nao-processadas	0	0
+fila-agencia-1.nao-processadas	0	0
+fila-agencia-0	1	0

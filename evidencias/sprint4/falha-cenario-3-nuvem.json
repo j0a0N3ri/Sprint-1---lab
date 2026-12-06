@@ -1,10 +1,10 @@
 {
   "cenario": 3,
-  "inicio": "2026-12-06T18:03:07-03:00",
-  "origem": 1540311,
-  "destino": 1540312,
+  "inicio": "2026-12-06T18:23:30-03:00",
+  "origem": 1798698,
+  "destino": 1798699,
   "antes": {
-    "soma_global": "23845",
+    "soma_global": "26845",
     "reserva_global": "0",
     "participacoes_preparadas": 0
   },
@@ -14,10 +14,10 @@
       "erro": "Coordenador ou agencia de origem indisponivel. A transacao pode estar em recuperacao; consulte os saldos antes de repetir."
     }
   },
-  "txId": "794a4eed-64f1-4d78-8e84-18a386e1b5d4",
+  "txId": "85f4d20a-a89d-4bdd-9553-d262831786de",
   "decisao": "ABORT",
   "depois": {
-    "soma_global": "23845",
+    "soma_global": "26845",
     "reserva_global": "0",
     "participacoes_preparadas": 0
   },

@@ -1,0 +1,83 @@
+{
+  "inicio": "2026-12-06T18:20:47-03:00",
+  "projeto": "iceibank-checklist",
+  "portas": [
+    14000,
+    14001,
+    14002
+  ],
+  "compose_up": " Image iceibank-agencia:local Building \n Image iceibank-agencia:local Building \n Image iceibank-agencia:local Building \n#1 [internal] load local bake definitions\n#1 reading from stdin 1.68kB done\n#1 DONE 0.0s\n\n#2 [agencia-1 internal] load build definition from Dockerfile\n#2 transferring dockerfile: 485B done\n#2 DONE 0.0s\n\n#3 [agencia-1 internal] load metadata for docker.io/library/maven:3.9-eclipse-temurin-21\n#3 DONE 0.3s\n\n#4 [agencia-0 internal] load metadata for docker.io/library/eclipse-temurin:21-jre-jammy\n#4 DONE 0.3s\n\n#5 [agencia-2 internal] load .dockerignore\n#5 transferring context: 66B done\n#5 DONE 0.0s\n\n#6 [agencia-0 stage-1 1/4] FROM docker.io/library/eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c\n#6 resolve docker.io/library/eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c 0.0s done\n#6 DONE 0.0s\n\n#7 [agencia-1 build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320\n#7 resolve docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 0.0s done\n#7 DONE 0.0s\n\n#8 [agencia-0 internal] load build context\n#8 transferring context: 6.69kB done\n#8 DONE 0.0s\n\n#9 [agencia-2 build 5/6] COPY src ./src\n#9 CACHED\n\n#10 [agencia-2 build 6/6] RUN mvn -B package -DskipTests\n#10 CACHED\n\n#11 [agencia-2 stage-1 2/4] RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*\n#11 CACHED\n\n#12 [agencia-2 stage-1 3/4] WORKDIR /app\n#12 CACHED\n\n#13 [agencia-2 build 2/6] WORKDIR /app\n#13 CACHED\n\n#14 [agencia-2 build 4/6] RUN mvn -B dependency:go-offline\n#14 CACHED\n\n#15 [agencia-2 build 3/6] COPY pom.xml ./\n#15 CACHED\n\n#16 [agencia-2 stage-1 4/4] COPY --from=build /app/target/agencia-0.0.1-SNAPSHOT.jar agencia.jar\n#16 CACHED\n\n#17 [agencia-0] exporting to image\n#17 exporting layers done\n#17 exporting manifest sha256:5a034d485f0409285526f6e634b20ba56883d2528e105d7efeb2212ce362f0f7 0.0s done\n#17 exporting config sha256:2a4d108f7a9e809547aaf4a5ed0ebcd4207c5036eb64fb51d84127563cb0ff6a 0.0s done\n#17 exporting attestation manifest sha256:855a76d1fe47d6d7b089beecb2060491b7610b10c3711f9f11f88255deee00be 0.0s done\n#17 exporting manifest list sha256:aa21d56b1b56a7b3a169dc50458285460920a7d970f55089f2ff2d37bd1b0c59 done\n#17 naming to docker.io/library/iceibank-agencia:local done\n#17 unpacking to docker.io/library/iceibank-agencia:local done\n#17 DONE 0.1s\n\n#18 [agencia-2] exporting to image\n#18 exporting layers done\n#18 exporting manifest sha256:16e4d3f48b3e81462ead6d6c438ad799b72d31c2b6e839eb6f1ac90eefe32780 0.0s done\n#18 exporting config sha256:83363c3485a3845ff336f055fb72439220bfda55898c11b13c69c707f54d7d74 0.0s done\n#18 exporting attestation manifest sha256:76c31302a780f439fcbb27df919f7225a1a4ef925c3bbb9303d41ff693e15879 0.0s done\n#18 exporting manifest list sha256:ba5010258d96726fa51b71bd1ad21c7dd6aaa8c0355d5bc7aff19a2674de2da8 done\n#18 naming to docker.io/library/iceibank-agencia:local done\n#18 unpacking to docker.io/library/iceibank-agencia:local done\n#18 DONE 0.1s\n\n#19 [agencia-1] exporting to image\n#19 exporting layers done\n#19 exporting manifest sha256:5a9d8048a1a4962005f8d5f9e75d74572adbf47ea889092e97a9fecf744abd54 0.0s done\n#19 exporting config sha256:81d7c6eb4ddeff7f56a9265523b4661dd24bb92a63170933972e182431b56a91 0.0s done\n#19 exporting attestation manifest sha256:8bbf4ae2698020305034d45bb71c030462ce86cf2dd7fb679532f9c1cda78bf3 0.0s done\n#19 exporting manifest list sha256:1778a57519dc6aad4d236fc3ba900ea7fd485fda30df8a797670b3981a1637ab 0.0s done\n#19 naming to docker.io/library/iceibank-agencia:local done\n#19 unpacking to docker.io/library/iceibank-agencia:local done\n#19 DONE 0.1s\n\n#20 [agencia-0] resolving provenance for metadata file\n#20 DONE 0.0s\n\n#21 [agencia-2] resolving provenance for metadata file\n#21 DONE 0.0s\n\n#22 [agencia-1] resolving provenance for metadata file\n#22 DONE 0.0s\n Image iceibank-agencia:local Built \n Image iceibank-agencia:local Built \n Image iceibank-agencia:local Built \n Volume iceibank-checklist_dados-2 Creating \n Network iceibank-checklist-rede Creating \n Volume iceibank-checklist_dados-rabbitmq Creating \n Volume iceibank-checklist_dados-1 Creating \n Volume iceibank-checklist_dados-0 Creating \n Volume iceibank-checklist_dados-2 Created \n Volume iceibank-checklist_dados-1 Created \n Volume iceibank-checklist_dados-0 Created \n Volume iceibank-checklist_dados-rabbitmq Created \n Network iceibank-checklist-rede Created \n Container iceibank-checklist-rabbitmq-1 Creating \n Container iceibank-checklist-rabbitmq-1 Created \n Container iceibank-checklist-agencia-2-1 Creating \n Container iceibank-checklist-agencia-1-1 Creating \n Container iceibank-checklist-agencia-0-1 Creating \n Container iceibank-checklist-agencia-1-1 Created \n Container iceibank-checklist-agencia-2-1 Created \n Container iceibank-checklist-agencia-0-1 Created \n Container iceibank-checklist-rabbitmq-1 Starting \n Container iceibank-checklist-rabbitmq-1 Started \n Container iceibank-checklist-rabbitmq-1 Waiting \n Container iceibank-checklist-rabbitmq-1 Healthy \n Container iceibank-checklist-agencia-1-1 Starting \n Container iceibank-checklist-agencia-2-1 Starting \n Container iceibank-checklist-agencia-0-1 Starting \n Container iceibank-checklist-agencia-1-1 Started \n Container iceibank-checklist-agencia-2-1 Started \n Container iceibank-checklist-agencia-0-1 Started \n Container iceibank-checklist-rabbitmq-1 Waiting \n Container iceibank-checklist-agencia-0-1 Waiting \n Container iceibank-checklist-agencia-1-1 Waiting \n Container iceibank-checklist-agencia-2-1 Waiting \n Container iceibank-checklist-rabbitmq-1 Healthy \n Container iceibank-checklist-agencia-2-1 Healthy \n Container iceibank-checklist-agencia-0-1 Healthy \n Container iceibank-checklist-agencia-1-1 Healthy \n",
+  "agencias_sem_contas": [
+    {
+      "status": "OK",
+      "idAgencia": 0
+    },
+    {
+      "status": "OK",
+      "idAgencia": 1
+    },
+    {
+      "status": "OK",
+      "idAgencia": 2
+    }
+  ],
+  "transferencia": {
+    "http": 200,
+    "resposta": {
+      "txId": "b4d26f5d-a21a-4ccd-b69f-159da25d885c",
+      "resultado": "COMMIT",
+      "motivos": [],
+      "pendentesDeConfirmacao": [],
+      "mensagem": "Transferencia confirmada.",
+      "erro": null,
+      "tipo": "ENTRE_AGENCIAS",
+      "agenciaDestino": 1,
+      "timestampVetorial": [
+        12,
+        15,
+        22
+      ]
+    }
+  },
+  "saldos": [
+    {
+      "id": 0,
+      "nomeAluno": "Base limpa",
+      "saldo": 75,
+      "reservado": 0,
+      "disponivel": 75,
+      "vetorAtual": [
+        12,
+        12,
+        17
+      ]
+    },
+    {
+      "id": 1,
+      "nomeAluno": "Base limpa",
+      "saldo": 25,
+      "reservado": 0,
+      "disponivel": 25,
+      "vetorAtual": [
+        9,
+        15,
+        18
+      ]
+    }
+  ],
+  "restart": " Container iceibank-checklist-agencia-0-1 Restarting \n Container iceibank-checklist-agencia-0-1 Started \n",
+  "saldo_apos_reinicio": {
+    "id": 0,
+    "nomeAluno": "Base limpa",
+    "saldo": 75,
+    "reservado": 0,
+    "disponivel": 75,
+    "vetorAtual": [
+      13,
+      18,
+      26
+    ]
+  },
+  "sucesso": true,
+  "limpeza": " Container iceibank-checklist-agencia-1-1 Stopping \n Container iceibank-checklist-agencia-2-1 Stopping \n Container iceibank-checklist-agencia-0-1 Stopping \n Container iceibank-checklist-agencia-0-1 Stopped \n Container iceibank-checklist-agencia-0-1 Removing \n Container iceibank-checklist-agencia-0-1 Removed \n Container iceibank-checklist-agencia-2-1 Stopped \n Container iceibank-checklist-agencia-2-1 Removing \n Container iceibank-checklist-agencia-2-1 Removed \n Container iceibank-checklist-agencia-1-1 Stopped \n Container iceibank-checklist-agencia-1-1 Removing \n Container iceibank-checklist-agencia-1-1 Removed \n Container iceibank-checklist-rabbitmq-1 Stopping \n Container iceibank-checklist-rabbitmq-1 Stopped \n Container iceibank-checklist-rabbitmq-1 Removing \n Container iceibank-checklist-rabbitmq-1 Removed \n Network iceibank-checklist-rede Removing \n Volume iceibank-checklist_dados-1 Removing \n Volume iceibank-checklist_dados-rabbitmq Removing \n Volume iceibank-checklist_dados-0 Removing \n Volume iceibank-checklist_dados-2 Removing \n Volume iceibank-checklist_dados-1 Removed \n Volume iceibank-checklist_dados-rabbitmq Removed \n Volume iceibank-checklist_dados-2 Removed \n Volume iceibank-checklist_dados-0 Removed \n Network iceibank-checklist-rede Removed \n"
+}

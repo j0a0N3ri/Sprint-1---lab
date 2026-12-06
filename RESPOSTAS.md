@@ -690,6 +690,8 @@ estão indicadas no README.
 Compose consulta essa rota na porta de cada agência. Ele informa que a API responde, sem
 prometer que a mensageria ou o protocolo distribuído estão funcionando. A implementação da
 rota está no commit `14a8282`; a integração com os containers pertence à Parte A.
+A captura `evidencias/sprint4/funcionalidade-adicional.png` mostra as três respostas HTTP 200
+e o estado saudável do Compose na conferência final.
 
 
 ## Parte B — Participante do 2PC
@@ -721,7 +723,7 @@ A chave `txId:tipo` distingue os dois papéis quando origem e destino pertencem 
 Saldo, reserva, estado da participação e decisão final são gravados no mesmo arquivo atômico.
 A injeção de falhas tem um marcador durável para não repetir a queda a cada reinício.
 Nos testes unitários o encerramento é substituído por uma função controlada; os cenários
-com quedas reais do processo serão executados na etapa de recuperação do roteiro.
+com quedas reais do processo foram executados e estão documentados na Parte D.
 
 
 ## Parte C — Coordenadora, decisão e recuperação
@@ -985,83 +987,65 @@ original e de captura visíveis. Também foram verificadas a consulta sem filtro
 
 ### Implementação e validação
 
-Em 2026-12-06 foram implementados o publicador SNS no backend Java, as duas Lambdas,
-o empacotamento e o script de recursos LocalStack. Passaram 70 testes Java e 7 testes
-unitários das funções. Os dois ZIPs carregaram seus handlers no container oficial Node.js 22.
-Isso verifica o pacote e suas dependências, sem equivaler à execução da Lambda no emulador.
+Na conferência da seção 11, as duas funções foram adaptadas para **Java 21**, a mesma
+linguagem do backend. A versão Node anteriormente testada foi substituída no código atual;
+suas evidências foram preservadas em `evidencias/sprint4/historico-node/`.
+O módulo `serverless/pom.xml` usa AWS SDK v2 e handlers `RequestHandler<Map<String,Object>,...>`.
+Os ZIPs contêm JARs em `lib/`; o `init.sh` configura runtime `java21`, handlers Java,
+30 segundos por invocação e visibilidade de 180 segundos na fila. Referências:
+[handlers Java](https://docs.aws.amazon.com/lambda/latest/dg/java-handler.html) e
+[empacotamento](https://docs.aws.amazon.com/lambda/latest/dg/java-package.html).
 
-O token foi configurado localmente e o fluxo completo foi executado no LocalStack real
-em 2026-12-06, com Lambdas efetivamente executadas pelo emulador. O primeiro ensaio
-revelou que a imagem oficial não contém `curl`: o healthcheck foi corrigido para usar
-Python. Depois disso, `scripts/verificar-parte-f.py` concluiu sem falhas.
-O `init.sh` também foi executado novamente no mesmo emulador, sem perder os comprovantes
-(`nuvem-init-repetido.txt` e as consultas posteriores em `nuvem-consultas.json`).
-A imagem emitiu aviso de depreciação do `awslocal`, mas os comandos terminaram com sucesso;
-foi mantida a convenção do roteiro, e o aviso está preservado no registro.
-As verificações antes pendentes foram concluídas; os resultados estão abaixo.
+Em 2026-12-06 passaram 70 testes Java do backend, 7 das Lambdas e 2 do Flutter.
+A análise do Flutter não apontou problemas. O fluxo foi reexecutado no LocalStack real
+com as funções Java, incluindo duplicatas, lote parcial, API 200/404 e as duas quedas.
+O `init.sh` também foi repetido sem perder os comprovantes. A imagem emite aviso de
+obsolescência do `awslocal`, mas os comandos terminaram com sucesso; o aviso foi preservado.
+O healthcheck usa Python, pois a imagem não contém `curl`.
 
-### Transferência com a nuvem indisponível
+### Comprovantes e nuvem indisponível
 
-Foi executado um teste isolado em containers, com SNS ativo e LocalStack não iniciado
-por ausência do token. A transação `428135e8-1d5a-4d17-b2b3-536ddd37f1f6` retornou HTTP 200,
-COMMIT. As contas de teste ficaram com 990 e 10, soma 1000 e reservas zeradas.
-A agência 2 registrou `NUVEM_PUBLICACAO_FALHOU`, com `SdkClientException`.
-O build Docker concluiu e as três agências ficaram saudáveis.
+Início da verificação Java: 2026-12-06T18:20:09-03:00. Foram gerados recibos COMMIT e ABORT
+pela cadeia SNS → SQS → Lambda → S3/DynamoDB. Depois de reiniciar a nuvem e recriar
+os recursos, novos recibos foram gerados e continuam consultáveis:
 
-Evidências reais: `nuvem-indisponivel.json`, `nuvem-fora-do-ar.txt`, `nuvem-indisponivel-inicial.png`
-e `nuvem-testes.txt`. A imagem é uma captura real do Terminal revisando os registros,
-com data original e data da captura visíveis. Esse teste comprova o isolamento da falha
-de publicação, mas não o cenário completo de parar/reiniciar uma nuvem antes operante
-nem a ausência de comprovante após seu retorno. Esses passos foram exercitados
-na execução completa registrada a seguir.
-
-### Fluxo completo no LocalStack real
-
-Início: 2026-12-06T18:00:09-03:00. As duas transferências iniciais passaram pela cadeia
-SNS → SQS → Lambda `gerar-comprovante` → S3/DynamoDB e foram consultadas pelo API Gateway.
-Depois de reiniciar o emulador e recriar os recursos, novos comprovantes foram gerados:
-
-| Resultado | txId consultável após a execução |
+| Resultado | txId |
 |---|---|
-| COMMIT | `04c9af2d-f4a8-47e8-a7cf-9b06fc10449d` |
-| ABORT | `0fc8e03f-d43d-40cb-abf2-6909a6e63bd7` |
+| COMMIT | `2bbc3434-ce28-4639-83b7-963c8b7d54ff` |
+| ABORT | `a23ea6be-8608-4c5d-a9da-ba4f797ac0c3` |
 
-A API devolveu HTTP 200 com o mesmo JSON do S3 e HTTP 404 para um identificador inexistente.
-A leitura direta do DynamoDB confirmou o índice e o mesmo `emitidoEm` do S3.
-A invocação real da Lambda com uma mensagem duplicada e outra inválida retornou somente
-`invalida` em `batchItemFailures`; o primeiro comprovante e o índice permaneceram iguais.
+A API retornou 200 com o mesmo JSON do S3 e 404 para ID inexistente. O índice no DynamoDB
+manteve o mesmo `emitidoEm` do objeto. Reentregar a primeira mensagem, junto com uma mensagem
+inválida, preservou os dados e retornou somente `invalida` em `batchItemFailures`.
 
-Com o LocalStack parado, a transferência `24d15077-1d08-4db0-8a02-5c8d1d00f157` retornou
-HTTP 200 COMMIT. Os saldos das duas contas ficaram em 890 e 110, soma 1000, sem reservas.
-A coordenadora registrou `NUVEM_PUBLICACAO_FALHOU`. Depois de reiniciar o emulador e
-recriar os recursos, a consulta desse `txId` retornou 404: não existe reenvio dos eventos
-perdidos. O reinício também recriou a API com outro ID. Isso não interfere nos dados
-bancários persistidos nos volumes das agências.
+Com LocalStack parado, a transferência `71932e72-9acb-4ef5-977e-aa9c5488533f` retornou
+HTTP 200 COMMIT. Os saldos ficaram em 890 e 110, soma 1000, sem reservas. Houve log
+`NUVEM_PUBLICACAO_FALHOU`; após voltar a nuvem e recriar seus recursos, a consulta desse
+`txId` retornou 404. O publicador é de melhor esforço e não reenvia eventos perdidos.
+O teste inicial, anterior à configuração do token, foi preservado separadamente em
+`nuvem-indisponivel.json` e `nuvem-indisponivel-inicial.png`.
 
-### Repetição das falhas com SNS ativo
+### Quedas repetidas com SNS ativo e Lambdas Java
 
-| Cenário | Cliente | Decisão final | Soma antes/depois | Reservas finais |
+| Cenário | HTTP no cliente | Decisão | Soma antes/depois | Reservas finais |
 |---|---|---|---|---|
-| 2 | 422 | ABORT | 22845 / 22845 | 0 |
-| 3 | 503 | ABORT | 23845 / 23845 | 0 |
+| 2 | 422 | ABORT | 25845 / 25845 | 0 |
+| 3 | 503 | ABORT | 26845 / 26845 | 0 |
 
-O cenário 2 derrubou o participante depois do voto; o ABORT liberou a promessa após o
-reinício. O cenário 3 derrubou a coordenadora antes da decisão e sua recuperação fez
-aborto presumido. Não sobraram participações PREPARADO. Os arquivos
-`falha-cenario-2-nuvem.json`, `falha-cenario-3-nuvem.json` e seus logs preservam os detalhes.
-A recuperação por aborto presumido não publica um novo evento SNS; a cobertura financeira
-da recuperação e a garantia de emissão de comprovantes são propriedades distintas.
+A queda do participante terminou em ABORT; a queda da coordenadora antes da decisão foi
+resolvida por aborto presumido. Não sobraram participações PREPARADO. A recuperação por
+aborto presumido não republica no SNS; emissão garantida de recibos exigiria outbox.
 
-Evidências: `nuvem-resultados.json`, `nuvem-consultas.json`, `nuvem-execucao.txt`,
-`localstack-saude.png`, `comprovante-s3-dynamo.png`, `api-comprovante.png` e
-`nuvem-fora-do-ar.png`. As quatro imagens são capturas reais do Terminal revisando
-as saídas verificadas, com datas da execução, das consultas e da captura visíveis.
+Evidências atuais: `nuvem-resultados.json`, `nuvem-consultas.json`, `nuvem-execucao.txt`,
+`checklist-lambdas-java.json`, `falha-cenario-2-nuvem*` e `falha-cenario-3-nuvem*`.
+Os quatro prints da Parte F são capturas reais do Terminal revisando esses registros,
+com datas da execução e da captura. Os dados históricos da versão Node estão em sua subpasta.
 
 ### Perguntas — Parte F
 
-1. **Idempotência.** Em `serverless/gerar-comprovante/index.mjs`, a chave S3 depende do `txId`.
-   O `PutObject` usa `IfNoneMatch: '*'`: se o objeto já existe, a função lê o primeiro arquivo,
-   confere os dados e preserva seu `emitidoEm`. O `PutCommand` do DynamoDB usa
+1. **Idempotência.** Em `serverless/src/main/java/br/edu/iceibank/comprovantes/Comprovantes.java`, a chave S3 depende do `txId`.
+   O `PutObjectRequest` usa `ifNoneMatch("*")`: se o objeto já existe, a função lê o primeiro arquivo,
+   confere os dados e preserva seu `emitidoEm`. O `PutItemRequest` do DynamoDB usa
    `attribute_not_exists(txId)`; se a condição falha, compara o índice existente com o recibo.
    Uma mesma transação com dados diferentes é recusada. Um caso concreto: S3 e DynamoDB
    foram gravados, mas a confirmação do processamento não chegou ao SQS. Na reentrega, nada
@@ -1108,3 +1092,23 @@ as saídas verificadas, com datas da execução, das consultas e da captura vis�
    uma implantação real precisaria adaptar isso para credenciais por papel IAM.
    Os limites de concorrência, a latência de partida e os custos também exigiriam testes
    no ambiente real. Uma execução local bem-sucedida não provaria essas propriedades.
+
+
+## Conferência final — seção 12
+
+O Compose foi iniciado em um projeto isolado, com volumes novos, portas 14000–14002 e
+rede própria. As três agências subiram; uma transferência deixou saldos 75 e 25, e o saldo
+75 persistiu após reiniciar a agência 0. Somente os recursos desse ensaio foram removidos.
+O build utilizou imagens/cache já existentes. Registro: `checklist-compose-limpo.json`.
+
+No frontend, o login JWT, a transferência de R$ 1 e o ABORT por saldo insuficiente foram
+verificados no navegador. Uma tentativa acima do limite por operação também foi recusada;
+para exercitar 2PC, o teste usou R$ 1.001, abaixo do limite de R$ 5.000 e acima do saldo.
+Os testes do Flutter cobrem transferência demorada, 422, perda de conexão e comportamento
+offline; não foi executado ensaio em aparelho físico. As filas RabbitMQ mantiveram seus
+consumidores, e a suíte Java verificou os contratos de mensageria, JWT e Bully.
+As alterações locais anteriores do frontend e do app permanecem fora deste commit.
+
+O README contém o checklist com as evidências. As datas dos commits são reais; o histórico
+não foi distribuído artificialmente por três semanas. O uso de IA está declarado no início
+deste arquivo. A compreensão necessária para defender o trabalho depende da revisão pelo aluno.

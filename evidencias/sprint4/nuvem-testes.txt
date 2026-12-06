@@ -1,34 +1,9 @@
-Testes executados em 2026-12-06
-Java: 70 testes; 0 falhas/erros.
+Verificacao final em 2026-12-06. Backend e Lambdas em Java 21.
+agencia: 70 testes; 0 falhas/erros.
+serverless: 7 testes; 0 falhas/erros.
+-------------------------------------------------------------------------------
+Test set: br.edu.iceibank.comprovantes.ComprovantesTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.043 s -- in br.edu.iceibank.comprovantes.ComprovantesTest
 
-Node.js: clientes S3/DynamoDB simulados; nao e execucao no LocalStack.
-
-> test
-> node --test test/*.test.mjs
-
-falha ao processar ruim SyntaxError
-falha ao processar m1 Error
-falha ao processar conflitante Error
-falha ao consultar comprovante tx-1 Error
-✔ reentrega preserva o mesmo comprovante e o mesmo horario no S3 e DynamoDB (2.572042ms)
-✔ falha parcial devolve apenas o ID invalido e aceita envelope SNS (0.655667ms)
-✔ falha no Dynamo apos S3 e recuperada sem mudar o comprovante (0.2305ms)
-✔ mesmo txId com outros dados nao sobrescreve comprovante (0.191875ms)
-✔ duas entregas concorrentes continuam com um unico comprovante (0.214125ms)
-✔ consulta devolve 200 e 404, com validacao de txId (0.19ms)
-✔ indice existente com S3 indisponivel devolve 503, sem fingir 404 (0.145ms)
-ℹ tests 7
-ℹ suites 0
-ℹ pass 7
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 143.491583
-
-ZIPs: handlers importados no container public.ecr.aws/lambda/nodejs:22 com dependencias empacotadas.
-Shell: sh -n localstack/init.sh passou; politica SQS parseada como JSON externo/interno.
-Pendentes no registro inicial, antes da configuracao do token: recursos reais LocalStack, SNS/SQS/Lambda, API Gateway e regressao D com nuvem operante.
-
-Atualizacao em 2026-12-06: fluxo real LocalStack e regressao D concluidos.
-Consulte nuvem-resultados.json e nuvem-execucao.txt.
+Fluxo real LocalStack completo: nuvem-resultados.json e nuvem-execucao.txt.

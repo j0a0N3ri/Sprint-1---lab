@@ -1,115 +1,6 @@
-2026-12-06T18:00:09-03:00
-added 34 packages, and audited 35 packages in 1s
-
-found 0 vulnerabilities
+2026-12-06T18:20:09-03:00
 serverless/build/gerar-comprovante.zip
 serverless/build/consultar-comprovante.zip
-
-Criando topico e fila...
-Criando bucket e tabela...
-Configurando permissoes das Lambdas...
-Configurando Lambda gerar-comprovante...
-Configurando Lambda consultar-comprovante...
-Configurando API Gateway...
-API_ID=n43faf1epi
-API_URL=http://localhost:4566/_aws/execute-api/n43faf1epi/local/comprovantes/{txId}
-Recursos configurados.
-#1 [internal] load local bake definitions
-#1 reading from stdin 1.65kB done
-#1 DONE 0.0s
-
-#2 [agencia-1 internal] load build definition from Dockerfile
-#2 transferring dockerfile: 485B done
-#2 DONE 0.0s
-
-#3 [agencia-2 internal] load metadata for docker.io/library/eclipse-temurin:21-jre-jammy
-#3 DONE 1.4s
-
-#4 [agencia-1 internal] load metadata for docker.io/library/maven:3.9-eclipse-temurin-21
-#4 DONE 1.4s
-
-#5 [agencia-0 internal] load .dockerignore
-#5 transferring context: 66B done
-#5 DONE 0.0s
-
-#6 [agencia-0 stage-1 1/4] FROM docker.io/library/eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c
-#6 resolve docker.io/library/eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c 0.0s done
-#6 DONE 0.0s
-
-#7 [agencia-2 build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
-#7 resolve docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 0.0s done
-#7 DONE 0.0s
-
-#8 [agencia-0 internal] load build context
-#8 transferring context: 6.69kB 0.0s done
-#8 DONE 0.0s
-
-#9 [agencia-0 stage-1 3/4] WORKDIR /app
-#9 CACHED
-
-#10 [agencia-0 build 5/6] COPY src ./src
-#10 CACHED
-
-#11 [agencia-0 build 4/6] RUN mvn -B dependency:go-offline
-#11 CACHED
-
-#12 [agencia-0 stage-1 2/4] RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
-#12 CACHED
-
-#13 [agencia-0 build 3/6] COPY pom.xml ./
-#13 CACHED
-
-#14 [agencia-0 build 6/6] RUN mvn -B package -DskipTests
-#14 CACHED
-
-#15 [agencia-0 build 2/6] WORKDIR /app
-#15 CACHED
-
-#16 [agencia-2 stage-1 4/4] COPY --from=build /app/target/agencia-0.0.1-SNAPSHOT.jar agencia.jar
-#16 CACHED
-
-#17 [agencia-1] exporting to image
-#17 exporting layers done
-#17 exporting manifest sha256:beddb9c48f87ae551711f8b00cdd9d9f98f71a0ddc9c64d2d9d3a0c09143bcb6 done
-#17 exporting config sha256:47a192fc025a1885ccb473edf21e816ac3c686f28350d60dc792bcb160e5a048 done
-#17 exporting attestation manifest sha256:09d273e749db77a5ec21281686c6668a8a39f532cc8619ea42fa93563c4f8bb8 0.0s done
-#17 exporting manifest list sha256:a9542871a5a9456055e57f77f5281d16129556b37545e5ff4a75357525ff6e45 done
-#17 naming to docker.io/library/iceibank-agencia:local done
-#17 unpacking to docker.io/library/iceibank-agencia:local done
-#17 DONE 0.0s
-
-#18 [agencia-2] exporting to image
-#18 exporting layers done
-#18 exporting manifest sha256:1e2090edda6365756ae0e2b6e3e61ef4fc0797964e39070a5aa40465daab845e done
-#18 exporting config sha256:06ad76f53e28d661d3cc4983760890e270670a7dcb1fd04c3272f3f16a0bf9ec done
-#18 exporting attestation manifest sha256:bf0607c0bf7f69a5ac68cd2d454a35d3847fdcebeaebc6835d76267348f39e90 0.0s done
-#18 exporting manifest list sha256:259c09503fb46c3d7e8a6caaed6b8de9ed395e9cbd17dbb91d46a787faa2a823 done
-#18 naming to docker.io/library/iceibank-agencia:local done
-#18 unpacking to docker.io/library/iceibank-agencia:local done
-#18 DONE 0.0s
-
-#19 [agencia-0] exporting to image
-#19 exporting layers done
-#19 exporting manifest sha256:32b4b3720a5955432a169831ab7e2abba468ee09930d3a824937a338d79962e8 done
-#19 exporting config sha256:617dcc41b9ce34e251691c206ecc3abe63eb04bc441d0c49ba07095232277db3 done
-#19 exporting attestation manifest sha256:a1bb375af60c249acd848a29d9b0c313a7f780ff5c63b4ee9d8ec01803ee875c done
-#19 exporting manifest list sha256:6b758d466f050fca46db1f447a2dbd74462617959fcfb427eb7d0410a8c787ea done
-#19 naming to docker.io/library/iceibank-agencia:local done
-#19 unpacking to docker.io/library/iceibank-agencia:local done
-#19 DONE 0.1s
-
-#20 [agencia-0] resolving provenance for metadata file
-#20 DONE 0.0s
-
-#21 [agencia-1] resolving provenance for metadata file
-#21 DONE 0.0s
-
-#22 [agencia-2] resolving provenance for metadata file
-#22 DONE 0.0s
-HTTP 200: COMMIT; txId=e8fd3b52-3c2d-4afb-9d73-ff1b61f20585
-HTTP 422: ABORT; txId=bb4d7fcc-115b-475c-a93d-8b56e4f4c2bb
-
-HTTP 200: COMMIT; txId=24d15077-1d08-4db0-8a02-5c8d1d00f157
 
 Criando topico e fila...
 Criando bucket e tabela...
@@ -120,11 +11,118 @@ Configurando API Gateway...
 API_ID=pwnei0wmsp
 API_URL=http://localhost:4566/_aws/execute-api/pwnei0wmsp/local/comprovantes/{txId}
 Recursos configurados.
-HTTP 200: COMMIT; txId=04c9af2d-f4a8-47e8-a7cf-9b06fc10449d
-HTTP 422: ABORT; txId=0fc8e03f-d43d-40cb-abf2-6909a6e63bd7
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.65kB done
+#1 DONE 0.0s
 
-2026-12-06T18:02:08-03:00 — CENARIO 2
-ANTES: {"soma_global": "22845", "reserva_global": "0", "participacoes_preparadas": 0}
+#2 [agencia-0 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 485B 0.0s done
+#2 DONE 0.0s
+
+#3 [agencia-1 internal] load metadata for docker.io/library/maven:3.9-eclipse-temurin-21
+#3 DONE 1.1s
+
+#4 [agencia-2 internal] load metadata for docker.io/library/eclipse-temurin:21-jre-jammy
+#4 DONE 1.2s
+
+#5 [agencia-2 internal] load .dockerignore
+#5 transferring context: 66B done
+#5 DONE 0.0s
+
+#6 [agencia-2 build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+#6 resolve docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 0.0s done
+#6 DONE 0.0s
+
+#7 [agencia-2 stage-1 1/4] FROM docker.io/library/eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c
+#7 resolve docker.io/library/eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c 0.0s done
+#7 DONE 0.0s
+
+#8 [agencia-1 internal] load build context
+#8 transferring context: 6.69kB 0.0s done
+#8 transferring context: 6.69kB 0.0s done
+#8 DONE 0.0s
+
+#9 [agencia-2 stage-1 3/4] WORKDIR /app
+#9 CACHED
+
+#10 [agencia-2 build 2/6] WORKDIR /app
+#10 CACHED
+
+#11 [agencia-2 build 4/6] RUN mvn -B dependency:go-offline
+#11 CACHED
+
+#12 [agencia-2 build 3/6] COPY pom.xml ./
+#12 CACHED
+
+#13 [agencia-2 build 5/6] COPY src ./src
+#13 CACHED
+
+#14 [agencia-2 build 6/6] RUN mvn -B package -DskipTests
+#14 CACHED
+
+#15 [agencia-2 stage-1 2/4] RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [agencia-2 stage-1 4/4] COPY --from=build /app/target/agencia-0.0.1-SNAPSHOT.jar agencia.jar
+#16 CACHED
+
+#17 [agencia-0] exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:32b4b3720a5955432a169831ab7e2abba468ee09930d3a824937a338d79962e8 done
+#17 exporting config sha256:617dcc41b9ce34e251691c206ecc3abe63eb04bc441d0c49ba07095232277db3 done
+#17 exporting attestation manifest sha256:adf2559157141e4eefd2f284817b7d33cc313a7bed12da4a75a8655e1aee7546 0.0s done
+#17 exporting manifest list sha256:c7cc4990478be311b87ddd62e54b358d4a8557839af5a64c653c2564a5fb21b7 done
+#17 naming to docker.io/library/iceibank-agencia:local done
+#17 unpacking to docker.io/library/iceibank-agencia:local done
+#17 DONE 0.1s
+
+#18 [agencia-1] exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:beddb9c48f87ae551711f8b00cdd9d9f98f71a0ddc9c64d2d9d3a0c09143bcb6 done
+#18 exporting config sha256:47a192fc025a1885ccb473edf21e816ac3c686f28350d60dc792bcb160e5a048 done
+#18 exporting attestation manifest sha256:2134fafe56a76ebbe272e2012dad76b809260ac798c8a9c08dfe64fc357c47bb 0.0s done
+#18 exporting manifest list sha256:a2a6d6d88b1bc297b1cbd24702acb519d6facee893b908405b814468410abb45 0.0s done
+#18 naming to docker.io/library/iceibank-agencia:local done
+#18 unpacking to docker.io/library/iceibank-agencia:local done
+#18 DONE 0.1s
+
+#19 [agencia-2] exporting to image
+#19 exporting layers done
+#19 exporting manifest sha256:1e2090edda6365756ae0e2b6e3e61ef4fc0797964e39070a5aa40465daab845e done
+#19 exporting config sha256:06ad76f53e28d661d3cc4983760890e270670a7dcb1fd04c3272f3f16a0bf9ec done
+#19 exporting attestation manifest sha256:42bf4867573b88a579837bb3ad2fd47de345f2f941a4a82e066b1f10be6685e2 0.0s done
+#19 exporting manifest list sha256:f041967d8926a45cd1a3b59851801b70c3a36b3bdea10e756017a6930958ec92 0.0s done
+#19 naming to docker.io/library/iceibank-agencia:local done
+#19 unpacking to docker.io/library/iceibank-agencia:local done
+#19 DONE 0.1s
+
+#20 [agencia-0] resolving provenance for metadata file
+#20 DONE 0.0s
+
+#21 [agencia-2] resolving provenance for metadata file
+#21 DONE 0.0s
+
+#22 [agencia-1] resolving provenance for metadata file
+#22 DONE 0.0s
+HTTP 200: COMMIT; txId=65a900e4-44e1-425b-927a-afaef603a3d0
+HTTP 422: ABORT; txId=b3c6fb07-4f91-4122-ab81-6772c7bcc732
+
+HTTP 200: COMMIT; txId=71932e72-9acb-4ef5-977e-aa9c5488533f
+
+Criando topico e fila...
+Criando bucket e tabela...
+Configurando permissoes das Lambdas...
+Configurando Lambda gerar-comprovante...
+Configurando Lambda consultar-comprovante...
+Configurando API Gateway...
+API_ID=ogiuncdrht
+API_URL=http://localhost:4566/_aws/execute-api/ogiuncdrht/local/comprovantes/{txId}
+Recursos configurados.
+HTTP 200: COMMIT; txId=2bbc3434-ce28-4639-83b7-963c8b7d54ff
+HTTP 422: ABORT; txId=a23ea6be-8608-4c5d-a9da-ba4f797ac0c3
+
+2026-12-06T18:22:28-03:00 — CENARIO 2
+ANTES: {"soma_global": "25845", "reserva_global": "0", "participacoes_preparadas": 0}
 $ docker compose exec -T agencia-0 rm -f /dados/falha-0-participante-apos-votar.consumida
 
 $ docker compose up -d --force-recreate --no-deps --wait agencia-0
@@ -135,9 +133,9 @@ Container iceibank-agencia-0-1 Recreate
  Container iceibank-agencia-0-1 Waiting
  Container iceibank-agencia-0-1 Healthy
 PONTO DE QUEDA observado: participante-apos-votar
-CLIENTE: {"http": 422, "corpo": {"txId": "e72f8a5b-2e5e-49ff-8d2c-ec55cc753fd0", "resultado": "ABORT", "motivos": ["Agencia nao respondeu ou enviou um voto invalido."], "pendentesDeConfirmacao": [0], "mensagem": "Transferencia abortada: Agencia nao respondeu ou enviou um voto invalido.", "erro": "Transferencia abortada: Agencia nao respondeu ou enviou um voto invalido.", "tipo": "ENTRE_AGENCIAS", "agenciaDestino": 1, "timestampVetorial": [34, 47, 87]}}
-TRANSACAO: e72f8a5b-2e5e-49ff-8d2c-ec55cc753fd0
-DEPOIS: {"soma_global": "22845", "reserva_global": "0", "participacoes_preparadas": 0}
+CLIENTE: {"http": 422, "corpo": {"txId": "3fe55316-91cc-4c05-8b0e-d445d6cca945", "resultado": "ABORT", "motivos": ["Agencia nao respondeu ou enviou um voto invalido."], "pendentesDeConfirmacao": [0], "mensagem": "Transferencia abortada: Agencia nao respondeu ou enviou um voto invalido.", "erro": "Transferencia abortada: Agencia nao respondeu ou enviou um voto invalido.", "tipo": "ENTRE_AGENCIAS", "agenciaDestino": 1, "timestampVetorial": [34, 47, 87]}}
+TRANSACAO: 3fe55316-91cc-4c05-8b0e-d445d6cca945
+DEPOIS: {"soma_global": "25845", "reserva_global": "0", "participacoes_preparadas": 0}
 SALDOS DO TESTE: ['1000', '0']
 OK: soma global preservada; nenhuma reserva ou participacao PREPARADA restante
 $ docker compose up -d --force-recreate --no-deps --wait agencia-0
@@ -148,8 +146,8 @@ Container iceibank-agencia-0-1 Recreate
  Container iceibank-agencia-0-1 Waiting
  Container iceibank-agencia-0-1 Healthy
 
-2026-12-06T18:03:07-03:00 — CENARIO 3
-ANTES: {"soma_global": "23845", "reserva_global": "0", "participacoes_preparadas": 0}
+2026-12-06T18:23:30-03:00 — CENARIO 3
+ANTES: {"soma_global": "26845", "reserva_global": "0", "participacoes_preparadas": 0}
 $ docker compose exec -T agencia-2 rm -f /dados/falha-2-coordenador-antes-de-decidir.consumida
 
 $ docker compose up -d --force-recreate --no-deps --wait agencia-2
@@ -161,8 +159,8 @@ Container iceibank-agencia-2-1 Recreate
  Container iceibank-agencia-2-1 Healthy
 PONTO DE QUEDA observado: coordenador-antes-de-decidir
 CLIENTE: {"http": 503, "corpo": {"erro": "Coordenador ou agencia de origem indisponivel. A transacao pode estar em recuperacao; consulte os saldos antes de repetir."}}
-TRANSACAO: 794a4eed-64f1-4d78-8e84-18a386e1b5d4
-DEPOIS: {"soma_global": "23845", "reserva_global": "0", "participacoes_preparadas": 0}
+TRANSACAO: 85f4d20a-a89d-4bdd-9553-d262831786de
+DEPOIS: {"soma_global": "26845", "reserva_global": "0", "participacoes_preparadas": 0}
 SALDOS DO TESTE: ['1000', '0']
 OK: soma global preservada; nenhuma reserva ou participacao PREPARADA restante
 $ docker compose up -d --force-recreate --no-deps --wait agencia-2
@@ -173,39 +171,39 @@ Container iceibank-agencia-2-1 Recreate
  Container iceibank-agencia-2-1 Waiting
  Container iceibank-agencia-2-1 Healthy
 {
-  "inicio": "2026-12-06T18:00:09-03:00",
+  "inicio": "2026-12-06T18:20:09-03:00",
   "modo": "LocalStack real",
-  "api": "http://localhost:4566/_aws/execute-api/pwnei0wmsp/local/comprovantes/{txId}",
+  "api": "http://localhost:4566/_aws/execute-api/ogiuncdrht/local/comprovantes/{txId}",
   "comprovantes": [
     {
-      "txId": "e8fd3b52-3c2d-4afb-9d73-ff1b61f20585",
+      "txId": "65a900e4-44e1-425b-927a-afaef603a3d0",
       "resultado": "COMMIT",
-      "idOrigem": 3003291,
-      "idDestino": 3003292,
+      "idOrigem": 3102633,
+      "idDestino": 3102634,
       "valor": 100,
       "coordenador": 2,
-      "decididaEm": "2026-12-06T21:01:03.587925965Z",
-      "emitidoEm": "2026-12-06T21:01:08.962Z",
+      "decididaEm": "2026-12-06T21:21:07.041280591Z",
+      "emitidoEm": "2026-12-06T21:21:18.006999972Z",
       "mensagem": "Transferencia confirmada."
     },
     {
-      "txId": "bb4d7fcc-115b-475c-a93d-8b56e4f4c2bb",
+      "txId": "b3c6fb07-4f91-4122-ab81-6772c7bcc732",
       "resultado": "ABORT",
-      "idOrigem": 3003291,
-      "idDestino": 3003292,
+      "idOrigem": 3102633,
+      "idDestino": 3102634,
       "valor": 1001,
       "coordenador": 2,
-      "decididaEm": "2026-12-06T21:01:03.657985965Z",
-      "emitidoEm": "2026-12-06T21:01:09.040Z",
+      "decididaEm": "2026-12-06T21:21:07.541848508Z",
+      "emitidoEm": "2026-12-06T21:21:18.486192264Z",
       "mensagem": "Transferencia nao realizada."
     }
   ],
   "lote_parcial": "apenas invalida",
   "idempotencia": true,
-  "tx_sem_nuvem": "24d15077-1d08-4db0-8a02-5c8d1d00f157",
+  "tx_sem_nuvem": "71932e72-9acb-4ef5-977e-aa9c5488533f",
   "contas": [
     {
-      "id": 3003291,
+      "id": 3102633,
       "nomeAluno": "Teste nuvem",
       "saldo": 890,
       "reservado": 0,
@@ -217,7 +215,7 @@ Container iceibank-agencia-2-1 Recreate
       ]
     },
     {
-      "id": 3003292,
+      "id": 3102634,
       "nomeAluno": "Teste nuvem",
       "saldo": 110,
       "reservado": 0,
@@ -230,30 +228,30 @@ Container iceibank-agencia-2-1 Recreate
     }
   ],
   "falha_publicacao": [
-    "agencia-2-1  | [Vetor [23, 24, 47]] NUVEM_PUBLICACAO_FALHOU {\"agencia\":\"agencia-2\",\"tipo\":\"NUVEM_PUBLICACAO_FALHOU\",\"timestampVetorial\":[23,24,47],\"horaParede\":\"2026-12-06T21:01:22.502157126Z\",\"detalhes\":{\"erro\":\"SdkClientException\",\"txId\":\"24d15077-1d08-4db0-8a02-5c8d1d00f157\"}}"
+    "agencia-2-1  | [Vetor [23, 24, 47]] NUVEM_PUBLICACAO_FALHOU {\"agencia\":\"agencia-2\",\"tipo\":\"NUVEM_PUBLICACAO_FALHOU\",\"timestampVetorial\":[23,24,47],\"horaParede\":\"2026-12-06T21:21:34.875498340Z\",\"detalhes\":{\"txId\":\"71932e72-9acb-4ef5-977e-aa9c5488533f\",\"erro\":\"SdkClientException\"}}"
   ],
   "sem_reenvio_apos_reinicio": true,
   "comprovantes_finais": [
     {
-      "txId": "04c9af2d-f4a8-47e8-a7cf-9b06fc10449d",
+      "txId": "2bbc3434-ce28-4639-83b7-963c8b7d54ff",
       "resultado": "COMMIT",
-      "idOrigem": 3003291,
-      "idDestino": 3003292,
+      "idOrigem": 3102633,
+      "idDestino": 3102634,
       "valor": 10,
       "coordenador": 2,
-      "decididaEm": "2026-12-06T21:01:59.392841921Z",
-      "emitidoEm": "2026-12-06T21:02:01.912Z",
+      "decididaEm": "2026-12-06T21:22:18.612261347Z",
+      "emitidoEm": "2026-12-06T21:22:20.781261625Z",
       "mensagem": "Transferencia confirmada."
     },
     {
-      "txId": "0fc8e03f-d43d-40cb-abf2-6909a6e63bd7",
+      "txId": "a23ea6be-8608-4c5d-a9da-ba4f797ac0c3",
       "resultado": "ABORT",
-      "idOrigem": 3003291,
-      "idDestino": 3003292,
+      "idOrigem": 3102633,
+      "idDestino": 3102634,
       "valor": 1001,
       "coordenador": 2,
-      "decididaEm": "2026-12-06T21:01:59.452098088Z",
-      "emitidoEm": "2026-12-06T21:02:01.973Z",
+      "decididaEm": "2026-12-06T21:22:18.688410805Z",
+      "emitidoEm": "2026-12-06T21:22:21.024516875Z",
       "mensagem": "Transferencia nao realizada."
     }
   ],

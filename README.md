@@ -457,26 +457,25 @@ PREPARANDO no coordenador foi confirmado separadamente pelo volume, como explica
 
 ## Parte F — Comprovantes na nuvem local
 
-Implementação e fluxo completo validados no LocalStack real em 2026-12-06.
-Passaram 70 testes Java, 7 testes unitários das Lambdas e a verificação integrada:
-SNS → SQS → Lambda → S3/DynamoDB, API Gateway com 200/404, idempotência, lote parcial,
-transferência com nuvem parada e recuperação dos cenários 2 e 3 com SNS ativo.
-O healthcheck usa Python porque a imagem oficial escolhida não contém `curl`.
+Backend e Lambdas usam **Java 21**, conforme a seção 11. As funções são classes Java simples,
+com AWS SDK v2, sem Spring. O script de observabilidade continua em Node.js, como solicitado.
+Em 2026-12-06 passaram 70 testes do backend, 7 das Lambdas e o fluxo completo no LocalStack:
+SNS → SQS → Lambda → S3/DynamoDB, consulta pela API Gateway com 200/404, idempotência,
+lote parcial, transferência com a nuvem parada e os cenários 2 e 3 com SNS ativo.
 
-Requisitos adicionais: Docker Desktop, Python 3, Node.js 22+ e npm. Crie a conta Hobby
-no LocalStack e coloque no `.env` ignorado pelo Git:
+Requisitos: Docker Desktop, JDK 21 e Python 3; o empacotador usa o Maven Wrapper já incluído
+em `agencia/`. Node.js é necessário apenas para `agencia/transacoes.js`.
+Configure no `.env`, ignorado pelo Git:
 
 ```text
 LOCALSTACK_AUTH_TOKEN=seu-token-pessoal
 SNS_TOPIC_ARN=arn:aws:sns:us-east-1:000000000000:iceibank-transferencias-concluidas
 ```
 
-O plano e as condições de autenticação foram consultados em 2026-12-06:
+As condições do LocalStack foram consultadas em 2026-12-06:
 [preços](https://www.localstack.cloud/pricing) e
-[licenciamento](https://docs.localstack.cloud/aws/licensing/). Confira novamente antes de executar.
-O token do LocalStack é diferente das credenciais fictícias `test/test` usadas pelo SDK local.
-
-Empacote e suba os serviços; os comandos abaixo também funcionam no PowerShell com Python 3:
+[licenciamento](https://docs.localstack.cloud/aws/licensing/).
+O token pessoal é diferente das credenciais fictícias `test/test` do emulador.
 
 ```powershell
 python3 scripts/empacotar-lambdas.py
@@ -485,57 +484,71 @@ docker compose exec localstack sh /scripts/init.sh
 Invoke-RestMethod http://localhost:4566/_localstack/health
 ```
 
-O empacotador inclui `index.mjs` na raiz de cada ZIP e as dependências fixadas em
-`serverless/package-lock.json`. Os ZIPs ficam em `serverless/build/`, fora do Git.
-Usamos Node.js 22 e a imagem LocalStack `2026.11.0`; as Lambdas entram na rede
-`iceibank-rede` e recebem o endpoint `http://localstack:4566`.
-O script `init.sh` prepara as duas funções, suas permissões, o mapeamento SQS e a API.
-Ele imprime `API_URL` ao terminar. Substitua `{txId}` pelo ID devolvido pela transferência.
-A rota é pública nesta demonstração local; as rotas bancárias continuam com JWT.
+O empacotador compila e testa `serverless/pom.xml`, incluindo o JAR das classes e os JARs
+das dependências em `lib/` no ZIP. Os pacotes ficam em `serverless/build/`, fora do Git.
+O runtime é `java21`; os handlers são `GerarComprovante::handleRequest` e
+`ConsultarComprovante::handleRequest`, no pacote `br.edu.iceibank.comprovantes`.
+Esse formato segue a [documentação de pacotes Java da AWS](https://docs.aws.amazon.com/lambda/latest/dg/java-package.html).
 
-O evento é enviado depois da decisão durável do 2PC, por um executor separado. O envio tem
-prazo de dois segundos, sem repetição automática. A fila em memória comporta 100 eventos;
-se ela encher, o evento é descartado com log de falha. Sem `SNS_TOPIC_ARN`, não há publicação.
-O comprovante registra a decisão COMMIT/ABORT; COMMIT pode ainda estar sendo entregue aos
-participantes. Não é uma confirmação de que ambos já aplicaram seus efeitos.
+A imagem LocalStack é `2026.11.0`. Seu healthcheck usa Python porque ela não contém `curl`.
+As Lambdas entram na rede `iceibank-rede`, usam `AWS_ENDPOINT_URL=http://localstack:4566`
+e têm prazo de 30 segundos. A fila usa visibilidade de 180 segundos.
+O `init.sh` pausa o consumo durante a atualização das funções, configura os recursos e
+imprime `API_URL`. Substitua `{txId}` pelo identificador da transferência. Essa API de
+comprovantes é pública na demonstração local; as rotas bancárias continuam protegidas por JWT.
 
-Para conferir o fluxo completo e repetir os cenários 2 e 3 da Parte D:
+A publicação SNS usa um executor separado, com prazo de dois segundos e sem reenvio.
+A fila em memória comporta 100 eventos; se encher, registra falha e descarta o evento.
+Sem `SNS_TOPIC_ARN`, o publicador fica inativo. Um recibo COMMIT registra a decisão durável,
+que pode ainda estar sendo entregue aos participantes. Não há outbox nesta implementação.
 
 ```powershell
 python3 scripts/verificar-parte-f.py
 ```
 
-O verificador cria contas próprias, confirma comprovantes de COMMIT e ABORT, testa 404,
-reentrega e lote parcial por invocação da Lambda, para/reinicia o emulador e consulta o
-comprovante que se perdeu. Depois repete as quedas com SNS ativo. Preserva os volumes bancários.
-Esse comando altera os containers e só deve ser executado após configurar o token.
-O LocalStack pode perder seus recursos ao reiniciar; execute `init.sh` novamente.
+Esse verificador reconstrói as agências preservando os volumes, cria contas de teste e
+exercita o fluxo completo. Para/reinicia o LocalStack, recria seus recursos e repete as
+quedas do participante e da coordenadora. A consulta do evento perdido retorna 404.
+O identificador da API pode mudar após reiniciar o emulador.
 
-Testes que independem de conta LocalStack:
+As capturas são `localstack-saude.png`, `comprovante-s3-dynamo.png`, `api-comprovante.png`
+e `nuvem-fora-do-ar.png`. São janelas reais do Terminal revisando os registros, com datas.
+Os dados completos estão em `nuvem-resultados.json`, `nuvem-consultas.json`,
+`checklist-lambdas-java.json` e `nuvem-execucao.txt`.
+As evidências da implementação anterior em Node foram preservadas em `historico-node/`.
+O teste inicial sem token permanece em `nuvem-indisponivel.json` e
+`nuvem-indisponivel-inicial.png`; ele é histórico, anterior ao fluxo completo.
 
-```powershell
-npm --prefix serverless ci --ignore-scripts
-npm --prefix serverless test
-cd agencia
-./mvnw test
-```
+API da última execução: `http://localhost:4566/_aws/execute-api/ogiuncdrht/local/comprovantes/{txId}`.
 
-A opção `python3 scripts/verificar-parte-f.py --somente-nuvem-indisponivel` exige que o
-LocalStack esteja parado, reconstrói as agências com SNS ativo e testa apenas a falha de
-publicação. Ela não valida a geração de comprovantes. O SNS é ativado no ambiente do script;
-para manter a configuração nos próximos comandos Compose, preencha também o `.env`.
+## Conferência final da entrega — seções 11 e 12
 
-As capturas reais são `localstack-saude.png`, `comprovante-s3-dynamo.png`,
-`api-comprovante.png` e `nuvem-fora-do-ar.png`. Elas revisam as saídas registradas, com
-datas da execução e da captura. Os dados completos estão em `nuvem-resultados.json`,
-`nuvem-consultas.json` e `nuvem-execucao.txt`; as quedas, em `falha-cenario-2-nuvem*`
-e `falha-cenario-3-nuvem*`.
+- [x] Estado durável: JSON temporário, `FileChannel.force(true)` e renomeação atômica.
+- [x] Compose do zero com volumes novos; transferência e saldo após reinício verificados.
+- [x] Token nas rotas internas e `/bully/lider` público.
+- [x] Participante com reserva, voto durável e idempotência.
+- [x] Coordenadora com decisão durável, reentrega e aborto presumido.
+- [x] Transferência pública integrada ao 2PC.
+- [x] Cinco cenários de falha documentados, com soma dos saldos e reservas verificadas.
+- [x] Bloqueio provocado e explicado.
+- [x] `transacoes.js` após COMMIT e durante bloqueio.
+- [x] Lambdas Java executadas no LocalStack com SNS, SQS, S3 e DynamoDB.
+- [x] Consulta de comprovantes pelo API Gateway, com 200 e 404.
+- [x] Transferência concluída com LocalStack parado e falha SNS registrada.
+- [x] `.env` ignorado e segredos ausentes dos arquivos preparados para o commit.
+- [x] Regressão: backend, consumidores RabbitMQ, frontend e testes/análise do Flutter.
+- [x] Funcionalidade adicional: `/saude`, com healthchecks e captura própria.
+- [x] Todos os nomes de prints listados na seção 4.2 presentes.
+- [x] Respostas A–F, registros dos cenários e declaração de uso de IA.
+- [x] Commits incrementais por etapa, com datas reais.
 
-Foi executada a verificação isolada sem nuvem em 2026-12-06: HTTP 200 COMMIT, saldos
-990 e 10, nenhuma reserva e log `NUVEM_PUBLICACAO_FALHOU`. Os resultados e a captura
-real do Terminal foram preservados em `nuvem-indisponivel.json` e
-`nuvem-indisponivel-inicial.png`. O ciclo completo foi validado em seguida e está
-em `nuvem-resultados.json`.
+O ensaio de instalação limpa está em `checklist-compose-limpo.json`. Para repeti-lo:
+`python3 scripts/verificar-compose-limpo.py`. Ele usa portas 14000–14002, projeto e volumes
+isolados e remove somente os recursos que criou. Os volumes do banco principal permanecem.
+As imagens do build já estavam em cache; não foi simulada uma máquina sem Docker ou sem cache.
 
-API da última execução: `http://localhost:4566/_aws/execute-api/pwnei0wmsp/local/comprovantes/{txId}`.
-Após reiniciar o LocalStack e recriar recursos, o identificador da API pode mudar.
+A continuidade está registrada em `checklist-frontend.json`, `checklist-flutter.txt`,
+`checklist-rabbitmq.txt` e nos testes Java. O frontend fez login e transferências COMMIT/ABORT
+no navegador; o Flutter teve testes automatizados e análise estática, sem ensaio em aparelho físico.
+As alterações locais anteriores do app e do frontend foram preservadas fora deste commit.
+O histórico é incremental, mas está concentrado nas datas reais de trabalho; não simula três semanas.

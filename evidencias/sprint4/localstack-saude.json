@@ -77,7 +77,7 @@
     "lambda-microvms": "available",
     "lambda-web": "available",
     "lambda": "running",
-    "logs": "available",
+    "logs": "running",
     "managedblockchain": "available",
     "mediaconvert": "available",
     "memorydb": "available",

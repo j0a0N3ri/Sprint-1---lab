@@ -13,9 +13,9 @@ trap 'rm -rf "$TMP_INIT"' EXIT
 awslocal sts get-caller-identity >/dev/null
 printf 'Criando topico e fila...\n'
 awslocal sns create-topic --name iceibank-transferencias-concluidas >/dev/null
-FILA_URL=$(awslocal sqs create-queue --queue-name comprovantes --attributes VisibilityTimeout=90 --query QueueUrl --output text)
+FILA_URL=$(awslocal sqs create-queue --queue-name comprovantes --query QueueUrl --output text)
 cat > "$TMP_INIT/fila.json" <<EOF
-{"Policy":"{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},\"Action\":\"sqs:SendMessage\",\"Resource\":\"$FILA_ARN\",\"Condition\":{\"ArnEquals\":{\"aws:SourceArn\":\"$TOPICO\"}}}]}"}
+{"VisibilityTimeout":"180","Policy":"{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},\"Action\":\"sqs:SendMessage\",\"Resource\":\"$FILA_ARN\",\"Condition\":{\"ArnEquals\":{\"aws:SourceArn\":\"$TOPICO\"}}}]}"}
 EOF
 awslocal sqs set-queue-attributes --queue-url "$FILA_URL" --attributes "file://$TMP_INIT/fila.json"
 INSCRICAO=$(awslocal sns list-subscriptions-by-topic --topic-arn "$TOPICO" --query "Subscriptions[?Endpoint=='$FILA_ARN'].SubscriptionArn | [0]" --output text)
@@ -47,15 +47,21 @@ cat > "$TMP_INIT/permissoes.json" <<EOF
 EOF
 awslocal iam put-role-policy --role-name iceibank-lambda-role --policy-name iceibank-comprovantes --policy-document "file://$TMP_INIT/permissoes.json"
 case $(uname -m) in aarch64|arm64) ARQUITETURA=arm64 ;; *) ARQUITETURA=x86_64 ;; esac
+# Evita consumir mensagens durante a troca de runtime/codigo.
+MAPEAMENTO=$(awslocal lambda list-event-source-mappings --function-name gerar-comprovante --event-source-arn "$FILA_ARN" --query 'EventSourceMappings[0].UUID' --output text)
+if [ "$MAPEAMENTO" != None ] && [ -n "$MAPEAMENTO" ]; then
+  awslocal lambda update-event-source-mapping --uuid "$MAPEAMENTO" --no-enabled >/dev/null
+fi
 for FUNCAO in gerar-comprovante consultar-comprovante; do
+  case "$FUNCAO" in gerar-comprovante) HANDLER=br.edu.iceibank.comprovantes.GerarComprovante::handleRequest ;; *) HANDLER=br.edu.iceibank.comprovantes.ConsultarComprovante::handleRequest ;; esac
   printf 'Configurando Lambda %s...\n' "$FUNCAO"
   if awslocal lambda get-function --function-name "$FUNCAO" >/dev/null 2>&1; then
     awslocal lambda update-function-code --function-name "$FUNCAO" --zip-file "fileb:///serverless/$FUNCAO.zip" >/dev/null
     awslocal lambda wait function-updated-v2 --function-name "$FUNCAO"
-    awslocal lambda update-function-configuration --function-name "$FUNCAO" --timeout 15 --memory-size 256 --environment 'Variables={BUCKET=iceibank-comprovantes,TABELA=comprovantes,AWS_ENDPOINT_URL=http://localstack:4566}' >/dev/null
+    awslocal lambda update-function-configuration --function-name "$FUNCAO" --runtime java21 --handler "$HANDLER" --timeout 30 --memory-size 512 --environment 'Variables={BUCKET=iceibank-comprovantes,TABELA=comprovantes,AWS_ENDPOINT_URL=http://localstack:4566}' >/dev/null
     awslocal lambda wait function-updated-v2 --function-name "$FUNCAO"
   else
-    awslocal lambda create-function --function-name "$FUNCAO" --runtime nodejs22.x --architectures "$ARQUITETURA" --handler index.handler --role "$PAPEL" --timeout 15 --memory-size 256 --zip-file "fileb:///serverless/$FUNCAO.zip" --environment 'Variables={BUCKET=iceibank-comprovantes,TABELA=comprovantes,AWS_ENDPOINT_URL=http://localstack:4566}' >/dev/null
+    awslocal lambda create-function --function-name "$FUNCAO" --runtime java21 --architectures "$ARQUITETURA" --handler "$HANDLER" --role "$PAPEL" --timeout 30 --memory-size 512 --zip-file "fileb:///serverless/$FUNCAO.zip" --environment 'Variables={BUCKET=iceibank-comprovantes,TABELA=comprovantes,AWS_ENDPOINT_URL=http://localstack:4566}' >/dev/null
   fi
   awslocal lambda wait function-active-v2 --function-name "$FUNCAO"
 done

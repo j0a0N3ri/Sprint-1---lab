@@ -41,7 +41,8 @@ python3 scripts/verificar-parte-a.py --cenario token
 ## Limite desta etapa
 
 Os arquivos da Parte A registram a validação da base de persistência e containers.
-O escopo implementado atualmente está descrito no README da raiz. O LocalStack não foi iniciado.
+Na execução da Parte A, o LocalStack ainda não havia sido iniciado. A validação posterior
+da nuvem está documentada na Parte F abaixo e no README da raiz.
 
 
 ## Parte B — Participante
@@ -120,3 +121,18 @@ no volume e está identificado como outra fonte. Ao terminar, a soma permaneceu 
 as reservas foram liberadas.
 
 Reprodução: `python3 scripts/verificar-parte-e.py`.
+
+
+## Parte F e conferência final
+
+As evidências na raiz desta pasta são da execução atual com Lambdas Java 21.
+`historico-node/` preserva a execução anterior, feita antes da adaptação solicitada na seção 11.
+Os quatro prints da nuvem revisam registros reais do LocalStack, com datas visíveis.
+`nuvem-resultados.json`, `nuvem-consultas.json` e `checklist-lambdas-java.json` mostram
+recibos, respostas da API, índices e a configuração efetiva dos handlers Java.
+
+`checklist-compose-limpo.json` registra containers e volumes novos em projeto isolado,
+transferência e persistência após restart. `checklist-frontend.json` registra o teste no
+navegador; `checklist-flutter.txt`, os testes e análise do app; `checklist-rabbitmq.txt`,
+os consumidores e as filas. `funcionalidade-adicional.png` mostra `/saude` nas três agências.
+O histórico de commits usa as datas reais de trabalho.

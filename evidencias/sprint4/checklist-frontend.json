@@ -1,0 +1,9 @@
+{
+  "data": "2026-12-06T18:26:18-03:00",
+  "url": "http://127.0.0.1:18765",
+  "origem": 3102633,
+  "destino": 3102634,
+  "login_jwt": "sucesso com usuario de demonstracao ana",
+  "commit": "\"Transferencia confirmada.\\nRelogio vetorial no momento da operacao: [68, 99, 139]\"\n",
+  "abort": "\"Transferencia abortada: Saldo insuficiente.\"\n"
+}

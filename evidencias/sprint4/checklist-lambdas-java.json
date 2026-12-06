@@ -1,0 +1,18 @@
+[
+  {
+    "FunctionName": "gerar-comprovante",
+    "Runtime": "java21",
+    "Handler": "br.edu.iceibank.comprovantes.GerarComprovante::handleRequest",
+    "State": "Active",
+    "Timeout": 30,
+    "MemorySize": 512
+  },
+  {
+    "FunctionName": "consultar-comprovante",
+    "Runtime": "java21",
+    "Handler": "br.edu.iceibank.comprovantes.ConsultarComprovante::handleRequest",
+    "State": "Active",
+    "Timeout": 30,
+    "MemorySize": 512
+  }
+]

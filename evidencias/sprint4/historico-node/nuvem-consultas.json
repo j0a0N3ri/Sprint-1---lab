@@ -1,0 +1,134 @@
+{
+  "consultadaEm": "2026-12-06T18:04:52-03:00",
+  "api": "http://localhost:4566/_aws/execute-api/pwnei0wmsp/local/comprovantes/{txId}",
+  "comprovantes": [
+    {
+      "txId": "04c9af2d-f4a8-47e8-a7cf-9b06fc10449d",
+      "s3": {
+        "txId": "04c9af2d-f4a8-47e8-a7cf-9b06fc10449d",
+        "resultado": "COMMIT",
+        "idOrigem": 3003291,
+        "idDestino": 3003292,
+        "valor": 10,
+        "coordenador": 2,
+        "decididaEm": "2026-12-06T21:01:59.392841921Z",
+        "emitidoEm": "2026-12-06T21:02:01.912Z",
+        "mensagem": "Transferencia confirmada."
+      },
+      "dynamo": {
+        "chaveS3": {
+          "S": "comprovantes/04c9af2d-f4a8-47e8-a7cf-9b06fc10449d.json"
+        },
+        "coordenador": {
+          "N": "2"
+        },
+        "decididaEm": {
+          "S": "2026-12-06T21:01:59.392841921Z"
+        },
+        "emitidoEm": {
+          "S": "2026-12-06T21:02:01.912Z"
+        },
+        "idDestino": {
+          "N": "3003292"
+        },
+        "idOrigem": {
+          "N": "3003291"
+        },
+        "mensagem": {
+          "S": "Transferencia confirmada."
+        },
+        "resultado": {
+          "S": "COMMIT"
+        },
+        "txId": {
+          "S": "04c9af2d-f4a8-47e8-a7cf-9b06fc10449d"
+        },
+        "valor": {
+          "N": "10"
+        }
+      },
+      "api": {
+        "status": 200,
+        "corpo": {
+          "txId": "04c9af2d-f4a8-47e8-a7cf-9b06fc10449d",
+          "resultado": "COMMIT",
+          "idOrigem": 3003291,
+          "idDestino": 3003292,
+          "valor": 10,
+          "coordenador": 2,
+          "decididaEm": "2026-12-06T21:01:59.392841921Z",
+          "emitidoEm": "2026-12-06T21:02:01.912Z",
+          "mensagem": "Transferencia confirmada."
+        }
+      }
+    },
+    {
+      "txId": "0fc8e03f-d43d-40cb-abf2-6909a6e63bd7",
+      "s3": {
+        "txId": "0fc8e03f-d43d-40cb-abf2-6909a6e63bd7",
+        "resultado": "ABORT",
+        "idOrigem": 3003291,
+        "idDestino": 3003292,
+        "valor": 1001,
+        "coordenador": 2,
+        "decididaEm": "2026-12-06T21:01:59.452098088Z",
+        "emitidoEm": "2026-12-06T21:02:01.973Z",
+        "mensagem": "Transferencia nao realizada."
+      },
+      "dynamo": {
+        "chaveS3": {
+          "S": "comprovantes/0fc8e03f-d43d-40cb-abf2-6909a6e63bd7.json"
+        },
+        "coordenador": {
+          "N": "2"
+        },
+        "decididaEm": {
+          "S": "2026-12-06T21:01:59.452098088Z"
+        },
+        "emitidoEm": {
+          "S": "2026-12-06T21:02:01.973Z"
+        },
+        "idDestino": {
+          "N": "3003292"
+        },
+        "idOrigem": {
+          "N": "3003291"
+        },
+        "mensagem": {
+          "S": "Transferencia nao realizada."
+        },
+        "resultado": {
+          "S": "ABORT"
+        },
+        "txId": {
+          "S": "0fc8e03f-d43d-40cb-abf2-6909a6e63bd7"
+        },
+        "valor": {
+          "N": "1001"
+        }
+      },
+      "api": {
+        "status": 200,
+        "corpo": {
+          "txId": "0fc8e03f-d43d-40cb-abf2-6909a6e63bd7",
+          "resultado": "ABORT",
+          "idOrigem": 3003291,
+          "idDestino": 3003292,
+          "valor": 1001,
+          "coordenador": 2,
+          "decididaEm": "2026-12-06T21:01:59.452098088Z",
+          "emitidoEm": "2026-12-06T21:02:01.973Z",
+          "mensagem": "Transferencia nao realizada."
+        }
+      }
+    }
+  ],
+  "nao_encontrado": {
+    "status": 404
+  },
+  "perdido_com_nuvem_parada": {
+    "txId": "24d15077-1d08-4db0-8a02-5c8d1d00f157",
+    "status": 404
+  },
+  "compose_ps": "NAME                    IMAGE                             COMMAND                  SERVICE      CREATED              STATUS                        PORTS\niceibank-agencia-0-1    iceibank-agencia:local            \"java -jar agencia.j…\"   agencia-0    2 minutes ago        Up About a minute (healthy)   0.0.0.0:4000->4000/tcp, [::]:4000->4000/tcp\niceibank-agencia-1-1    iceibank-agencia:local            \"java -jar agencia.j…\"   agencia-1    4 minutes ago        Up 4 minutes (healthy)        0.0.0.0:4001->4001/tcp, [::]:4001->4001/tcp\niceibank-agencia-2-1    iceibank-agencia:local            \"java -jar agencia.j…\"   agencia-2    About a minute ago   Up About a minute (healthy)   0.0.0.0:4002->4002/tcp, [::]:4002->4002/tcp\niceibank-localstack-1   localstack/localstack:2026.11.0   \"docker-entrypoint.sh\"   localstack   5 minutes ago        Up 3 minutes (healthy)        0.0.0.0:4566->4566/tcp, [::]:4566->4566/tcp\niceibank-rabbitmq-1     rabbitmq:4-alpine                 \"docker-entrypoint.s…\"   rabbitmq     4 minutes ago        Up 4 minutes (healthy)        4369/tcp, 5671-5672/tcp, 15691-15692/tcp, 25672/tcp"
+}
