@@ -997,7 +997,9 @@ Os ZIPs contêm JARs em `lib/`; o `init.sh` configura runtime `java21`, handlers
 [handlers Java](https://docs.aws.amazon.com/lambda/latest/dg/java-handler.html) e
 [empacotamento](https://docs.aws.amazon.com/lambda/latest/dg/java-package.html).
 
-Em 2026-12-06 passaram 70 testes Java do backend, 7 das Lambdas e 2 do Flutter.
+Em 2026-12-06 passaram 70 testes Java do backend, 7 das Lambdas e, na revisão final,
+6 do Flutter. Os quatro testes adicionais verificam limpeza do cache de contas ausentes,
+preservação offline, operações pendentes e atualização do saldo alterado por outro cliente.
 A análise do Flutter não apontou problemas. O fluxo foi reexecutado no LocalStack real
 com as funções Java, incluindo duplicatas, lote parcial, API 200/404 e as duas quedas.
 O `init.sh` também foi repetido sem perder os comprovantes. A imagem emite aviso de
@@ -1108,7 +1110,8 @@ para exercitar 2PC, o teste usou R$ 1.001, abaixo do limite de R$ 5.000 e acima 
 Os testes do Flutter cobrem transferência demorada, 422, perda de conexão e comportamento
 offline; não foi executado ensaio em aparelho físico. As filas RabbitMQ mantiveram seus
 consumidores, e a suíte Java verificou os contratos de mensageria, JWT e Bully.
-As alterações locais anteriores do frontend e do app permanecem fora deste commit.
+As alterações anteriores do frontend e do app foram revisadas e incluídas na versão final,
+com os testes e a análise estática passando.
 
 O README contém o checklist com as evidências. As datas dos commits são reais; o histórico
 não foi distribuído artificialmente por três semanas. O uso de IA está declarado no início

@@ -32,21 +32,47 @@ class _IceiBankAppState extends State<IceiBankApp> {
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff006c58)),
-      scaffoldBackgroundColor: const Color(0xfff3f7f5),
-      inputDecorationTheme: const InputDecorationTheme(
-        border: OutlineInputBorder(),
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff0734f5)),
+      scaffoldBackgroundColor: const Color(0xfff3f7f9),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.white,
+        foregroundColor: Color(0xff082663),
+        elevation: 0,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xfff8fbfd),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xffdce6ec)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xffdce6ec)),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: const Color(0xff0734f5),
+          foregroundColor: Colors.white,
+          minimumSize: const Size(0, 50),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
       ),
     ),
     home: ListenableBuilder(
       listenable: bank,
       builder: (context, _) => Scaffold(
         appBar: AppBar(
-          backgroundColor: const Color(0xff003c32),
-          foregroundColor: Colors.white,
           title: const Text(
             'ICEIBank',
-            style: TextStyle(fontWeight: FontWeight.w700),
+            style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.8),
           ),
           actions: [
             if (!bank.needsLogin)
@@ -94,9 +120,66 @@ class _IceiBankAppState extends State<IceiBankApp> {
   Widget _login() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      Container(
+        padding: const EdgeInsets.all(26),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xff0734f5), Color(0xff002a81)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'O BANCO QUE ACOMPANHA VOCÊ',
+              style: TextStyle(
+                color: Color(0xffffbd50),
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.5,
+              ),
+            ),
+            SizedBox(height: 26),
+            Text(
+              'Seu banco.\nDo seu jeito.',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 34,
+                height: 1.08,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -1,
+              ),
+            ),
+            SizedBox(height: 14),
+            Text(
+              'Suas contas e movimentações em um só lugar.',
+              style: TextStyle(color: Color(0xffd4e7f4), height: 1.5),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 30),
       const Text(
-        'Entrar na sua conta',
-        style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+        'BEM-VINDO AO ICEIBANK',
+        style: TextStyle(
+          color: Color(0xff0734f5),
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.3,
+        ),
+      ),
+      const SizedBox(height: 8),
+      const Text(
+        'Acesse sua conta',
+        style: TextStyle(
+          color: Color(0xff143451),
+          fontSize: 28,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.8,
+        ),
       ),
       const SizedBox(height: 20),
       TextField(
@@ -127,6 +210,26 @@ class _IceiBankAppState extends State<IceiBankApp> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const Text(
+          'SEU ESPAÇO FINANCEIRO',
+          style: TextStyle(
+            color: Color(0xff0734f5),
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.3,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Visão geral',
+          style: TextStyle(
+            color: Color(0xff143451),
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -1,
+          ),
+        ),
+        const SizedBox(height: 18),
         _panel([
           const Text(
             'Liderança das agências',
@@ -158,7 +261,7 @@ class _IceiBankAppState extends State<IceiBankApp> {
                 ),
             ],
           ),
-        ], color: const Color(0xffd9f1e7)),
+        ], color: const Color(0xffe5f2fa)),
         const SizedBox(height: 14),
         _panel([
           Row(
@@ -267,7 +370,15 @@ class _IceiBankAppState extends State<IceiBankApp> {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xffe0eaf0)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xff143451).withValues(alpha: 0.04),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

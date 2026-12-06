@@ -550,5 +550,17 @@ As imagens do build já estavam em cache; não foi simulada uma máquina sem Doc
 A continuidade está registrada em `checklist-frontend.json`, `checklist-flutter.txt`,
 `checklist-rabbitmq.txt` e nos testes Java. O frontend fez login e transferências COMMIT/ABORT
 no navegador; o Flutter teve testes automatizados e análise estática, sem ensaio em aparelho físico.
-As alterações locais anteriores do app e do frontend foram preservadas fora deste commit.
+Os ajustes anteriores do app e do frontend foram revisados e incluídos na versão final.
+A suíte Flutter passou com seis testes, incluindo cache offline e atualização por outro cliente.
 O histórico é incremental, mas está concentrado nas datas reais de trabalho; não simula três semanas.
+
+
+## Publicação e submissão
+
+O código e o histórico são publicados no repositório GitHub. Fazer push de vários commits
+preserva cada commit com sua mensagem, data e alterações; o envio não reúne tudo em um único commit.
+O recebimento do push tem sua própria data no GitHub.
+
+A submissão no Canvas/portal e as regras de vídeo ainda dependem das instruções da atividade
+Sprint 4. O link dessa atividade não estava nos materiais disponíveis na conferência final.
+`ROTEIRO_VIDEO_SPRINT4.md` contém uma proposta de apresentação, sem afirmar que o vídeo é obrigatório.

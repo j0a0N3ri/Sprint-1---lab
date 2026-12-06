@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ICEIBank</title>
-  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/estilo.css?v=20261123-2">
 </head>
 <body>
 
   <header>
-    <h1>ICEIBank</h1>
+    <a class="marca" href="#"><span class="marca-simbolo">i<span>•</span></span><span>ICEI<b>Bank</b><small>BANCO DIGITAL</small></span></a>
     <div id="sessao" class="sessao oculto">
       <span id="usuarioLogado"></span>
       <span id="agenciaAtual" class="etiqueta"></span>
@@ -23,11 +23,10 @@
   <main>
 
     <!-- ============ TELA DE LOGIN ============ -->
-    <section id="telaLogin" class="cartao">
-      <h2>Entrar</h2>
+    <section id="telaLogin" class="login-layout"><div class="login-apresentacao"><span class="selo">O BANCO QUE ACOMPANHA VOCÊ</span><h2>Seu banco.<br><em>Do seu jeito.</em></h2><p>Tudo o que você precisa para cuidar do seu dinheiro, em um só lugar.</p><div class="login-detalhe"><span>ICEI</span> FEITO PARA VOCÊ</div></div><div class="cartao login-cartao"><span class="eyebrow">BEM-VINDO AO ICEIBANK</span>
+      <h2>Acesse sua conta</h2>
       <p class="ajuda">
-        Cada agencia responde apenas pelas contas sob sua responsabilidade
-        (<code>id da conta % 3</code>). Escolha por qual delas voce quer entrar.
+        Escolha sua agência e entre para acompanhar suas contas.
       </p>
 
       <label for="loginAgencia">Agencia de entrada</label>
@@ -45,20 +44,20 @@
 
       <button id="btnEntrar">Entrar</button>
       <p class="ajuda">Usuarios de demonstracao: ana, bruno, carla, davi - senha <code>senha123</code></p>
-    </section>
+    </div></section>
 
     <!-- ============ APLICACAO (depois do login) ============ -->
-    <div id="telaApp" class="oculto">
+    <div id="telaApp" class="oculto"><div class="app-intro"><div><span class="eyebrow">SEU ESPAÇO FINANCEIRO</span><h2>Seu dinheiro, sob controle.</h2><p>Acompanhe suas contas e faça suas movimentações.</p></div><span class="app-intro-mark">i<span>•</span></span></div><div class="section-label">VISÃO GERAL <span>SUAS CONTAS</span></div>
 
       <section class="cartao">
         <div class="cabecalho-secao">
-          <h2>Minhas contas nesta agencia</h2>
+          <h2>Minhas contas nesta agência</h2>
           <button id="btnAtualizar" class="secundario">Atualizar</button>
         </div>
         <div id="listaContas" class="lista"></div>
       </section>
 
-      <div class="colunas">
+      <div class="section-label operacoes-label">OPERAÇÕES <span>O QUE VOCÊ PRECISA FAZER?</span></div><div class="colunas">
 
         <section class="cartao">
           <h2>Abrir conta</h2>
@@ -81,7 +80,7 @@
         </section>
 
         <section class="cartao">
-          <h2>Deposito e saque</h2>
+          <h2>Depósito e saque</h2>
           <label for="opId">Numero da conta</label>
           <input id="opId" type="number" min="0" placeholder="0">
           <label for="opValor">Valor</label>
@@ -94,7 +93,7 @@
         </section>
 
         <section class="cartao">
-          <h2>Transferencia</h2>
+          <h2>Transferência</h2>
           <p class="ajuda">
             A mesma tela serve para transferencia local e entre agencias: quem descobre onde
             mora a conta de destino e o backend. O resultado abaixo diz qual das duas ocorreu.
@@ -124,6 +123,6 @@
   -->
   <script src="js/model.js"></script>
   <script src="js/view.js"></script>
-  <script src="js/controller.js"></script>
+  <script src="js/controller.js?v=20261123-3"></script>
 </body>
 </html>
