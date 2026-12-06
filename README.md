@@ -391,5 +391,7 @@ Os testes unitários simulam o encerramento nesses pontos. Os cenários de queda
 serão exercitados na Parte D. A publicação de comprovantes permanece para a Parte F.
 
 Os resultados reais da API e os logs das duas fases estão em `evidencias/sprint4/coordenador-2pc.txt`
-e `evidencias/sprint4/2pc-logs.txt`. Os prints `2pc-commit.png` e `2pc-abort.png` continuam pendentes
-porque a tentativa de automatizar a captura do Terminal não respondeu no macOS.
+e `evidencias/sprint4/2pc-logs.txt`. Os prints `2pc-commit.png` e `2pc-abort.png` foram capturados
+em janelas reais do Terminal em 2026-12-06. Eles exibem a revisão dos registros da execução,
+com a data original e a data da captura. Os eventos selecionados aparecem por `horaParede`;
+os arquivos de texto preservam os registros completos.

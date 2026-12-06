@@ -1,4 +1,4 @@
-# Evidências do Sprint 4 — Parte A
+# Evidências do Sprint 4
 
 Executado no macOS com Java 21 e Docker Desktop. O backend continua em Java.
 As datas e os resultados reais estão nos arquivos abaixo. Nenhum token foi incluído.
@@ -22,13 +22,15 @@ O script cria contas de demonstração com IDs próprios e não apaga os volumes
 A senha utilizada é a dos usuários de demonstração das sprints anteriores.
 As verificações de persistência fazem restart e recriam somente o container da agência 0.
 
-## Prints ainda pendentes
+## Capturas reais do Terminal
 
-Os testes foram executados, mas a captura da janela do Terminal ficou aguardando acesso
-pelo macOS. Os arquivos de texto não substituem os prints exigidos pelo professor.
-Ainda é preciso capturar `compose-up.png`, `persistencia-volume.png` e
-`token-interno-401.png`. Mantenha a data visível (`Get-Date` no PowerShell ou `date` no macOS)
-e execute o cenário correspondente:
+As capturas foram concluídas em 2026-12-06, usando a janela específica de cada evidência.
+Os PNGs são capturas da janela nativa. `compose-up.png` e `token-interno-401.png`
+mostram consultas daquele dia. `persistencia-volume.png` revisa o registro real de execução
+identificado em `persistencia-volume.txt`, com as datas da execução e da captura visíveis.
+A data local do macOS equivale ao `Get-Date` pedido para o PowerShell.
+
+Para repetir as verificações da Parte A:
 
 ```bash
 python3 scripts/verificar-parte-a.py --cenario compose
@@ -45,8 +47,8 @@ O escopo implementado atualmente está descrito no README da raiz. O LocalStack 
 ## Parte B — Participante
 
 `participante-2pc.txt` contém a execução real de `python3 scripts/verificar-parte-b.py`.
-O script simula a coordenadora por chamadas internas. Isso verifica as rotas do participante;
-a coordenação automática das transferências será integrada na Parte C.
+Naquela etapa, o script simulava a coordenadora por chamadas internas para verificar o participante.
+A coordenação automática foi integrada na Parte C; esse registro da Parte B foi preservado como histórico.
 
 `testes-java-parte-b.txt` registra o resumo da suíte após essa implementação. Os testes de
 consulta ao coordenador usam respostas controladas para COMMIT, indisponibilidade e ausência
@@ -67,6 +69,7 @@ continuam em disco. As quedas antes e depois da decisão usam encerramento contr
 unitários; as quedas reais do processo e o bloqueio serão demonstrados na Parte D.
 O registro manual da Parte B é histórico, anterior ao aborto presumido da coordenadora.
 
-Os prints `2pc-commit.png` e `2pc-abort.png` ainda precisam ser capturados com data e logs
-visíveis no terminal. A tentativa de acesso ao Terminal não respondeu no macOS. Os arquivos
-de texto registram execuções reais, mas não substituem esses prints exigidos pelo roteiro.
+Os prints `2pc-commit.png` e `2pc-abort.png` mostram janelas reais do Terminal revisando
+os registros dessa execução, com a data original e a data da captura (2026-12-06).
+Os eventos relevantes foram selecionados dos logs e ordenados por `horaParede` para leitura;
+as linhas originais completas continuam em `2pc-logs.txt`.
