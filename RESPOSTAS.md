@@ -654,8 +654,8 @@ O cartão de liderança mostra as três agências como **Ativa** ou **Sem respos
 ## Declaração de uso de IA
 
 Utilizei o OpenAI Codex para apoiar a implementação Java, os testes e a documentação desta etapa.
-Os resultados de execução ficam em `evidencias/sprint4/`. As partes ainda não implementadas
-estão indicadas no README.
+Os resultados de execução ficam em `evidencias/sprint4/`. O README reúne o checklist final
+e os limites da validação executada.
 
 ## Parte A — Persistência, containers e segurança interna
 
@@ -906,8 +906,9 @@ comum e sua recuperação; ele não oferece uma leitura global instantânea dos 
    oferecer um identificador conhecido pelo cliente, consulta pública autenticada de status
    e comprovante por `txId`. Uma chave de idempotência persistida também evita criar outra
    transferência quando o cliente repete o pedido. Hoje a consulta `/2pc/status` é interna;
-   a consulta de comprovante prevista na Parte F ainda será implementada. Não se deve entregar
-   o segredo interno ao cliente para resolver isso.
+   a consulta de comprovante da Parte F já foi implementada pelo API Gateway e testada com
+   200/404. Ela consulta os recibos existentes, mas não garante um recibo se a publicação SNS
+   falhar. Não se deve entregar o segredo interno ao cliente para resolver isso.
 
 4. **A coordenadora original resolve as transações antigas.** A nova líder pode coordenar
    novos pedidos, mas não herda o arquivo de decisões da antiga. Os participantes continuam
