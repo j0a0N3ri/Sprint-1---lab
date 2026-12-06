@@ -979,3 +979,84 @@ original e de captura visíveis. Também foram verificadas a consulta sem filtro
    em zero: não se deve comparar cegamente eventos de antes/depois do reinício como se fossem
    da mesma execução. Persistir o vetor ou registrar a identidade de cada execução seria
    necessário para analisar essas falhas sem a limitação já discutida na Parte A.
+
+
+## Sprint 4 — Parte F: comprovantes em serverless
+
+### Implementação e validação
+
+Em 2026-12-06 foram implementados o publicador SNS no backend Java, as duas Lambdas,
+o empacotamento e o script de recursos LocalStack. Passaram 70 testes Java e 7 testes
+unitários das funções. Os dois ZIPs carregaram seus handlers no container oficial Node.js 22.
+Isso verifica o pacote e suas dependências, sem equivaler à execução da Lambda no emulador.
+
+**Pendente:** token pessoal `LOCALSTACK_AUTH_TOKEN` no `.env`. Ainda não foram executados o
+fluxo completo SNS/SQS/Lambda, a consulta via API Gateway e os cenários 2 e 3 com a nuvem
+operante. Não há prints desses resultados. O script `scripts/verificar-parte-f.py` está
+preparado para verificar esses requisitos; sua execução completa também permanece pendente.
+
+### Transferência com a nuvem indisponível
+
+Foi executado um teste isolado em containers, com SNS ativo e LocalStack não iniciado
+por ausência do token. A transação `428135e8-1d5a-4d17-b2b3-536ddd37f1f6` retornou HTTP 200,
+COMMIT. As contas de teste ficaram com 990 e 10, soma 1000 e reservas zeradas.
+A agência 2 registrou `NUVEM_PUBLICACAO_FALHOU`, com `SdkClientException`.
+O build Docker concluiu e as três agências ficaram saudáveis.
+
+Evidências reais: `nuvem-indisponivel.json`, `nuvem-fora-do-ar.txt`, `nuvem-fora-do-ar.png`
+e `nuvem-testes.txt`. A imagem é uma captura real do Terminal revisando os registros,
+com data original e data da captura visíveis. Esse teste comprova o isolamento da falha
+de publicação, mas não o cenário completo de parar/reiniciar uma nuvem antes operante
+nem a ausência de comprovante após seu retorno. Esses passos ainda dependem do token.
+
+### Perguntas — Parte F
+
+1. **Idempotência.** Em `serverless/gerar-comprovante/index.mjs`, a chave S3 depende do `txId`.
+   O `PutObject` usa `IfNoneMatch: '*'`: se o objeto já existe, a função lê o primeiro arquivo,
+   confere os dados e preserva seu `emitidoEm`. O `PutCommand` do DynamoDB usa
+   `attribute_not_exists(txId)`; se a condição falha, compara o índice existente com o recibo.
+   Uma mesma transação com dados diferentes é recusada. Um caso concreto: S3 e DynamoDB
+   foram gravados, mas a confirmação do processamento não chegou ao SQS. Na reentrega, nada
+   é duplicado ou sobrescrito. Se só S3 foi gravado, a próxima tentativa completa o índice
+   usando o recibo original. Isso evita a diferença de horários que surgiria ao sobrescrever
+   o S3 em toda tentativa. A garantia do S3 está documentada em
+   [gravações condicionais](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html).
+
+2. **Falha parcial.** A função captura a falha por registro e retorna somente seu `messageId`
+   em `batchItemFailures`. O mapeamento em `localstack/init.sh` ativa
+   `ReportBatchItemFailures`. Assim, uma mensagem inválida não obriga o SQS a reenviar
+   as mensagens que já foram processadas com sucesso no mesmo lote. Lançar uma exceção
+   para a invocação inteira provocaria a repetição do lote. Mesmo com essa configuração,
+   a função continua precisando ser idempotente. Referência:
+   [tratamento de erros SQS/Lambda](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html).
+
+3. **Perda do comprovante e outbox.** Melhor esforço atende à simplificação do roteiro,
+   mas não seria suficiente se todo resultado bancário precisasse ter comprovante garantido.
+   A decisão financeira persiste, enquanto a publicação pode se perder por queda ou
+   indisponibilidade. O padrão outbox grava a decisão e um evento pendente na mesma alteração
+   atômica do armazenamento. Aqui, incluiria a outbox no JSON de `EstadoDuravel`, junto à
+   coordenação. Um worker enviaria os pendentes ao SNS e só depois os marcaria como enviados;
+   a recuperação retomaria essa fila. Uma queda entre enviar e marcar permite duplicatas,
+   por isso o consumidor precisa continuar idempotente. Essa melhoria foi pesquisada,
+   **não implementada** nesta entrega. Referência:
+   [Transactional outbox — AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html).
+
+4. **Containers e funções.** Nas agências, um processo contínuo facilita manter o Bully,
+   os temporizadores e a recuperação, com estado durável em volume. É preciso dimensionar
+   os processos e cuidar da disponibilidade do host; o custo tende a acompanhar o tempo
+   de capacidade alocada. O comprovante é uma tarefa curta por evento: a função pode ter
+   invocações concorrentes, com dados fora dela, e o custo acompanha o uso e os serviços
+   envolvidos. Em contrapartida, há latência de partida e limites de execução e concorrência.
+   No 2PC, um participante pode ficar PREPARADO indefinidamente aguardando a coordenadora.
+   Uma função com duração limitada não deve guardar essa promessa apenas na memória nem
+   depender da sobrevivência de uma invocação. Seria necessário externalizar persistência,
+   recuperação e coordenação, acrescentando complexidade sem resolver o bloqueio do protocolo.
+   O Docker Compose local também não oferece sozinho os mecanismos de escala de um serviço gerenciado.
+
+5. **Emulador e AWS real.** Um exemplo a validar ao implantar seria a autorização efetiva
+   da publicação SNS → SQS e das leituras/gravações das Lambdas. O script inclui políticas,
+   mas ainda seria necessário conferir as permissões das identidades reais, a região e
+   as configurações da conta. O backend local usa `test/test` e exige endpoint local;
+   uma implantação real precisaria adaptar isso para credenciais por papel IAM.
+   Os limites de concorrência, a latência de partida e os custos também exigiriam testes
+   no ambiente real. Uma execução local bem-sucedida não provaria essas propriedades.

@@ -1,0 +1,34 @@
+{
+  "inicio": "2026-12-06T17:16:09-03:00",
+  "modo": "nuvem indisponivel",
+  "tx_sem_nuvem": "428135e8-1d5a-4d17-b2b3-536ddd37f1f6",
+  "contas": [
+    {
+      "id": 3050064,
+      "nomeAluno": "Teste nuvem",
+      "saldo": 990,
+      "reservado": 0,
+      "disponivel": 990,
+      "vetorAtual": [
+        12,
+        9,
+        15
+      ]
+    },
+    {
+      "id": 3050065,
+      "nomeAluno": "Teste nuvem",
+      "saldo": 10,
+      "reservado": 0,
+      "disponivel": 10,
+      "vetorAtual": [
+        9,
+        12,
+        16
+      ]
+    }
+  ],
+  "falha_publicacao": [
+    "agencia-2-1  | [Vetor [12, 12, 21]] NUVEM_PUBLICACAO_FALHOU {\"agencia\":\"agencia-2\",\"tipo\":\"NUVEM_PUBLICACAO_FALHOU\",\"timestampVetorial\":[12,12,21],\"horaParede\":\"2026-12-06T20:17:24.150372461Z\",\"detalhes\":{\"txId\":\"428135e8-1d5a-4d17-b2b3-536ddd37f1f6\",\"erro\":\"SdkClientException\"}}"
+  ]
+}

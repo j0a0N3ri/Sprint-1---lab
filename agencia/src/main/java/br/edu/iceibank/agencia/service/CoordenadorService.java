@@ -22,6 +22,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,7 @@ public class CoordenadorService {
     private final BancoService banco;
     private final ClienteInterno cliente;
     private final Falhas falhas;
+    private final EventosNuvem eventosNuvem;
     private final ExecutorService rede = Executors.newCachedThreadPool();
     private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor();
     private final AtomicBoolean reentregando = new AtomicBoolean();
@@ -46,9 +48,15 @@ public class CoordenadorService {
     private boolean reentregaHabilitada;
 
     public CoordenadorService(BancoService banco, ClienteInterno cliente, Falhas falhas) {
+        this(banco, cliente, falhas, null);
+    }
+
+    @Autowired
+    public CoordenadorService(BancoService banco, ClienteInterno cliente, Falhas falhas, EventosNuvem eventosNuvem) {
         this.banco = banco;
         this.cliente = cliente;
         this.falhas = falhas;
+        this.eventosNuvem = eventosNuvem;
     }
 
     public void validar(TransferenciaRequest req) {
@@ -90,7 +98,7 @@ public class CoordenadorService {
             registrar("2PC_DECISAO_" + decisao, Map.of("txId", txId));
             falhas.falhar("coordenador-apos-decidir");
         }
-        // A publicacao de comprovantes entra na Parte F, fora do caminho critico.
+        if (eventosNuvem != null) eventosNuvem.publicarDecisao(decidida);
         entregarPendentes(decidida);
         return resumo(txId);
     }

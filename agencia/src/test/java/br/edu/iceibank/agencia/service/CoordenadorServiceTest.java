@@ -191,6 +191,21 @@ class CoordenadorServiceTest {
         assertThrows(ErroDeNegocio.class, () -> coordenador.validar(new TransferenciaRequest(null, 1, BigDecimal.ONE)));
     }
 
+    @Test
+    void solicitaPublicacaoSomenteDepoisDaDecisaoDuravel() {
+        var eventos = org.mockito.Mockito.mock(EventosNuvem.class);
+        org.mockito.Mockito.doAnswer(chamada -> {
+            Coordenacao c = chamada.getArgument(0);
+            assertEquals(c.decisao(), novoBanco(2).consultarEstado().coordenacoes().get(c.txId()).decisao());
+            return null;
+        }).when(eventos).publicarDecisao(org.mockito.ArgumentMatchers.any());
+        coordenador.fechar();
+        coordenador = new CoordenadorService(bancos.get(2), rede, semFalhas(2), eventos);
+        var resultado = coordenador.coordenar(pedido(0, 1, "100"));
+        assertEquals("COMMIT", resultado.resultado());
+        org.mockito.Mockito.verify(eventos).publicarDecisao(org.mockito.ArgumentMatchers.any());
+    }
+
     private void configurarQueda(String ponto) {
         coordenador.fechar();
         coordenador = new CoordenadorService(bancos.get(2), rede,

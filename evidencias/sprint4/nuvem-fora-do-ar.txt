@@ -1,0 +1,7 @@
+Execucao real em 2026-12-06T17:16:09-03:00
+LocalStack nao iniciado: token ainda ausente.
+SNS_TOPIC_ARN ativo nas agencias.
+HTTP 200: COMMIT; txId=428135e8-1d5a-4d17-b2b3-536ddd37f1f6
+Verificacoes concluidas.
+Saldos: 990 + 10 = 1000; reservas = 0
+agencia-2-1  | [Vetor [12, 12, 21]] NUVEM_PUBLICACAO_FALHOU {"agencia":"agencia-2","tipo":"NUVEM_PUBLICACAO_FALHOU","timestampVetorial":[12,12,21],"horaParede":"2026-12-06T20:17:24.150372461Z","detalhes":{"txId":"428135e8-1d5a-4d17-b2b3-536ddd37f1f6","erro":"SdkClientException"}}

@@ -1,4 +1,4 @@
-# ICEIBank — Sprint 4 (Partes A a E)
+# ICEIBank — Sprint 4
 
 Banco simplificado dividido em tres agencias independentes. As contas sao particionadas entre
 as agencias, as rotas bancarias sao protegidas por JWT e as transferencias usam 2PC por HTTP.
@@ -274,7 +274,7 @@ A consulta interna `GET /2pc/transacoes` recebe 401 sem o segredo e 200 com ele.
 `GET /bully/lider` permanece público para o Flutter.
 
 `docker compose down` mantém os volumes. A opção `down -v` os apaga e elimina os dados.
-O LocalStack está no profile `nuvem` e sua configuração será concluída na Parte F.
+O LocalStack está no profile `nuvem`; a configuração e os testes pendentes estão na Parte F abaixo.
 As variáveis `FALHA_2PC_0`, `FALHA_2PC_1` e `FALHA_2PC_2` selecionam os pontos de queda
 implementados na Parte B. A demonstração completa de falhas pertence à Parte D.
 
@@ -388,7 +388,7 @@ Repetir a decisão interna é idempotente; repetir o pedido público cria outra 
 
 Os pontos de falha desta parte são `coordenador-antes-de-decidir` e `coordenador-apos-decidir`.
 Os testes unitários simulam o encerramento nesses pontos. Os cenários reais de queda e bloqueio
-foram exercitados na Parte D. A publicação de comprovantes permanece para a Parte F.
+foram exercitados na Parte D. A publicação opcional de comprovantes está descrita na Parte F.
 
 Os resultados reais da API e os logs das duas fases estão em `evidencias/sprint4/coordenador-2pc.txt`
 e `evidencias/sprint4/2pc-logs.txt`. Os prints `2pc-commit.png` e `2pc-abort.png` foram capturados
@@ -453,3 +453,81 @@ a transação e restaura os containers. A opção usada pelo verificador da Part
 No bloqueio, a ferramenta HTTP mostra PREPARADO nos participantes e fora do ar no coordenador.
 PREPARANDO no coordenador foi confirmado separadamente pelo volume, como explicado em
 `RESPOSTAS.md`. As saídas e os prints estão em `evidencias/sprint4/transacoes-*`.
+
+
+## Parte F — Comprovantes na nuvem local
+
+Implementação preparada em 2026-12-06. Os 70 testes Java e os 7 testes das Lambdas passaram.
+O fluxo completo no LocalStack ainda não foi executado: falta configurar o token pessoal
+no `.env`. Não há evidência de SNS → SQS → Lambda → S3/DynamoDB nem da API Gateway em execução.
+Os testes com clientes simulados não substituem essa verificação.
+
+Requisitos adicionais: Docker Desktop, Python 3, Node.js 22+ e npm. Crie a conta Hobby
+no LocalStack e coloque no `.env` ignorado pelo Git:
+
+```text
+LOCALSTACK_AUTH_TOKEN=seu-token-pessoal
+SNS_TOPIC_ARN=arn:aws:sns:us-east-1:000000000000:iceibank-transferencias-concluidas
+```
+
+O plano e as condições de autenticação foram consultados em 2026-12-06:
+[preços](https://www.localstack.cloud/pricing) e
+[licenciamento](https://docs.localstack.cloud/aws/licensing/). Confira novamente antes de executar.
+O token do LocalStack é diferente das credenciais fictícias `test/test` usadas pelo SDK local.
+
+Empacote e suba os serviços; os comandos abaixo também funcionam no PowerShell com Python 3:
+
+```powershell
+python3 scripts/empacotar-lambdas.py
+docker compose --profile nuvem up --build -d --wait
+docker compose exec localstack sh /scripts/init.sh
+Invoke-RestMethod http://localhost:4566/_localstack/health
+```
+
+O empacotador inclui `index.mjs` na raiz de cada ZIP e as dependências fixadas em
+`serverless/package-lock.json`. Os ZIPs ficam em `serverless/build/`, fora do Git.
+Usamos Node.js 22 e a imagem LocalStack `2026.11.0`; as Lambdas entram na rede
+`iceibank-rede` e recebem o endpoint `http://localstack:4566`.
+O script `init.sh` prepara as duas funções, suas permissões, o mapeamento SQS e a API.
+Ele imprime `API_URL` ao terminar. Substitua `{txId}` pelo ID devolvido pela transferência.
+A rota é pública nesta demonstração local; as rotas bancárias continuam com JWT.
+
+O evento é enviado depois da decisão durável do 2PC, por um executor separado. O envio tem
+prazo de dois segundos, sem repetição automática. A fila em memória comporta 100 eventos;
+se ela encher, o evento é descartado com log de falha. Sem `SNS_TOPIC_ARN`, não há publicação.
+O comprovante registra a decisão COMMIT/ABORT; COMMIT pode ainda estar sendo entregue aos
+participantes. Não é uma confirmação de que ambos já aplicaram seus efeitos.
+
+Para conferir o fluxo completo e repetir os cenários 2 e 3 da Parte D:
+
+```powershell
+python3 scripts/verificar-parte-f.py
+```
+
+O verificador cria contas próprias, confirma comprovantes de COMMIT e ABORT, testa 404,
+reentrega e lote parcial por invocação da Lambda, para/reinicia o emulador e consulta o
+comprovante que se perdeu. Depois repete as quedas com SNS ativo. Preserva os volumes bancários.
+Esse comando altera os containers e só deve ser executado após configurar o token.
+O LocalStack pode perder seus recursos ao reiniciar; execute `init.sh` novamente.
+
+Testes que independem de conta LocalStack:
+
+```powershell
+npm --prefix serverless ci --ignore-scripts
+npm --prefix serverless test
+cd agencia
+./mvnw test
+```
+
+A opção `python3 scripts/verificar-parte-f.py --somente-nuvem-indisponivel` exige que o
+LocalStack esteja parado, reconstrói as agências com SNS ativo e testa apenas a falha de
+publicação. Ela não valida a geração de comprovantes. O SNS é ativado no ambiente do script;
+para manter a configuração nos próximos comandos Compose, preencha também o `.env`.
+
+As evidências de execução completa ainda pendentes são `localstack-saude.png`,
+`comprovante-s3-dynamo.png` e `api-comprovante.png`, além da repetição das quedas com a nuvem disponível.
+
+Foi executada a verificação isolada sem nuvem em 2026-12-06: HTTP 200 COMMIT, saldos
+990 e 10, nenhuma reserva e log `NUVEM_PUBLICACAO_FALHOU`. Os resultados e a captura
+real do Terminal estão em `evidencias/sprint4/nuvem-*`. Isso não comprova o ciclo completo
+de parar/reiniciar um LocalStack antes operante.

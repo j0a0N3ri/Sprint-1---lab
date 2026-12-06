@@ -74,10 +74,18 @@ services:
 
   localstack:
     profiles: ["nuvem"]
-    image: localstack/localstack
+    image: localstack/localstack:2026.11.0
     ports: ["4566:4566"]
     environment:
       LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:-}
+      AWS_DEFAULT_REGION: us-east-1
+      LAMBDA_DOCKER_NETWORK: iceibank-rede
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./localstack:/scripts:ro
@@ -88,3 +96,7 @@ volumes:
   dados-1:
   dados-2:
   dados-rabbitmq:
+
+networks:
+  default:
+    name: iceibank-rede
