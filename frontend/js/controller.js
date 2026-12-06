@@ -197,6 +197,10 @@
 
   function iniciar() {
     ligarEventos();
+    // Mantém a lista de contas atualizada quando o app realiza operações.
+    window.setInterval(function () {
+      if (Model.estaAutenticado() && !document.hidden) atualizarContas();
+    }, 5000);
 
     // Sessao salva no localStorage: recarregar a pagina nao obriga a logar de novo.
     // Se o token ja tiver vencido, a primeira chamada devolve 401 e o tratarErro

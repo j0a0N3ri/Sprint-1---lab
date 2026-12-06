@@ -112,11 +112,22 @@ class Bank extends ChangeNotifier {
         login = nextLogin;
         _token = result['token'] as String;
         final lists = await Future.wait([0, 1, 2].map(listAccounts));
-        accounts = {
-          ...accounts,
-          ...cache.keys,
-          ...lists.expand((ids) => ids),
-        }.toList()..sort();
+        // Dados locais só substituem a lista da agência quando ela está indisponível.
+        // Operações pendentes permanecem visíveis para o usuário poder resolvê-las.
+        final onlineAccounts = lists
+            .whereType<List<int>>()
+            .expand((ids) => ids)
+            .toSet();
+        final cachedAccounts = cache.keys.where(
+          (id) => lists[id % 3] == null || forAccount(id).isNotEmpty,
+        );
+        cache.removeWhere(
+          (id, _) =>
+              lists[id % 3] != null &&
+              !onlineAccounts.contains(id) &&
+              forAccount(id).isEmpty,
+        );
+        accounts = {...onlineAccounts, ...cachedAccounts}.toList()..sort();
         selected = accounts.firstOrNull;
         _timer ??= Timer.periodic(interval, (_) => unawaited(poll()));
         return;
@@ -129,13 +140,13 @@ class Bank extends ChangeNotifier {
     throw const FormatException('Nenhuma agência respondeu ao login.');
   }
 
-  Future<List<int>> listAccounts(int agency) async {
+  Future<List<int>?> listAccounts(int agency) async {
     try {
       final response = await _call(agency, '/contas') as List;
       return response.map((account) => account['id'] as int).toList();
     } on Exception catch (error) {
       if (!_transport(error)) rethrow;
-      return [];
+      return null;
     }
   }
 
@@ -374,6 +385,10 @@ class Bank extends ChangeNotifier {
         busy = true;
         try {
           await _sync();
+          // Atualiza o saldo confirmado após operações feitas na web ou em outro aparelho.
+          if (selected != null && forAccount(selected!).isEmpty) {
+            await refreshAccount();
+          }
         } on Exception catch (error) {
           notice = error.toString();
         } finally {
