@@ -1,0 +1,6 @@
+2026-12-06T11:45:55-03:00
+node --check agencia/transacoes.js: OK
+Consulta sem filtro: tres agencias e transacoes exibidas.
+Token incorreto: HTTP 401 nas tres agencias, sem exibir o segredo.
+Token ausente: codigo de saida 1 e orientacao de configuracao.
+Filtro por txId: exercitado apos COMMIT e durante bloqueio real.

@@ -1,0 +1,14 @@
+Consulta: 06/12/2026, 11:43:16 (America/Sao_Paulo)
+Filtro txId: f87210b2-61b6-4c5e-9aef-9ff91abeca30
+
+=== Agencia 0 (http://localhost:4000) ===
+  vetor=[35, 43, 14]
+  [participante] f87210b2 DEBITO conta 2283198 valor 100 estado=COMMITADO coord=2
+
+=== Agencia 1 (http://localhost:4001) ===
+  vetor=[32, 46, 15]
+  [participante] f87210b2 CREDITO conta 2283199 valor 100 estado=COMMITADO coord=2
+
+=== Agencia 2 (http://localhost:4002) ===
+  vetor=[35, 46, 19]
+  [coordenador] f87210b2 estado=CONCLUIDA decisao=COMMIT

@@ -1,0 +1,32 @@
+{
+  "fonte": "Volume da agencia 2, montado somente para leitura durante o bloqueio",
+  "coordenacao": {
+    "txId": "7f99158a-4bec-4c05-a4d7-1d3af3ac43cd",
+    "estado": "PREPARANDO",
+    "decisao": null,
+    "participantes": [
+      {
+        "agencia": 0,
+        "operacao": {
+          "tipo": "DEBITO",
+          "idConta": 1689060,
+          "valor": 1000
+        },
+        "voto": null,
+        "motivo": null,
+        "confirmou": false
+      },
+      {
+        "agencia": 1,
+        "operacao": {
+          "tipo": "CREDITO",
+          "idConta": 1689061,
+          "valor": 1000
+        },
+        "voto": null,
+        "motivo": null,
+        "confirmou": false
+      }
+    ]
+  }
+}

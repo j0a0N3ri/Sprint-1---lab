@@ -914,3 +914,68 @@ comum e sua recuperação; ele não oferece uma leitura global instantânea dos 
    já gravado; não cobre sua perda permanente. Para assumir essas transações sem ela, faltaria
    replicar seu registro durável e definir recuperação/transferência de responsabilidade com
    consenso e proteção contra duas coordenadoras, além da eleição Bully.
+
+
+## Parte E — Observabilidade das transações (2026-12-06)
+
+O script `agencia/transacoes.js` consulta o backend Java por HTTP, usando o segredo interno
+no ambiente. Ele segue `PORTA_BASE`, `AGENCIAS_HOSTS` e `AGENCIA_URL_0` a `AGENCIA_URL_2`,
+como a configuração Java. O filtro opcional `--tx` recebe o ID completo; os oito caracteres
+nas linhas são apenas uma abreviação para leitura.
+
+### Consulta após transferência concluída
+
+A transferência `f87210b2-61b6-4c5e-9aef-9ff91abeca30` retornou HTTP 200 com COMMIT.
+A consulta real ficou em `evidencias/sprint4/transacoes-commit.txt`:
+
+| Agência | Papel observado | Estado |
+|---|---|---|
+| 0 | Participante, DEBITO da conta 2283198 no valor 100 | COMMITADO |
+| 1 | Participante, CREDITO da conta 2283199 no valor 100 | COMMITADO |
+| 2 | Coordenadora eleita pelo Bully | CONCLUIDA, decisão COMMIT |
+
+### Consulta durante o bloqueio
+
+O cenário de bloqueio foi repetido com a coordenadora realmente parada, usando a opção
+`--observar-transacoes` do verificador. A consulta foi executada **antes** de iniciar a
+agência 2 novamente. Transação: `7f99158a-4bec-4c05-a4d7-1d3af3ac43cd`.
+
+| Agência | O que o script mostrou |
+|---|---|
+| 0 | Participante DEBITO, valor 1000, PREPARADO, coordenadora original 2 |
+| 1 | Participante CREDITO, valor 1000, PREPARADO, coordenadora original 2 |
+| 2 | Fora do ar; a consulta HTTP não obteve seu estado |
+
+O arquivo `transacoes-coordenador-parado.json` é uma leitura separada, somente de leitura,
+do volume da agência 2. Ele confirmou PREPARANDO e decisão nula. Esse estado **não foi obtido
+pelo script HTTP** nem foi inventado como resposta da agência desligada.
+Após religar a coordenadora, o aborto presumido encerrou a transação e zerou as reservas;
+a soma global continuou 19845 antes/depois do cenário.
+
+Evidências: `transacoes-bloqueio.txt`, `transacoes-js.png` e `transacoes-js-commit.png`.
+As imagens são capturas reais do Terminal revisando as saídas registradas, com as datas
+original e de captura visíveis. Também foram verificadas a consulta sem filtro, a resposta
+401 para segredo incorreto e a falha de configuração quando falta `TOKEN_INTERNO`.
+
+### Perguntas — Parte E
+
+1. **Crescimento e limpeza.** O histórico sem limite ocupa memória e disco e deixa cada gravação
+   do arquivo inteiro mais cara. Uma política possível é manter todas as transações em andamento
+   e arquivar as CONCLUIDAS somente após todas as confirmações e uma janela de retenção definida.
+   O arquivo principal pode manter um índice compacto com `txId`, decisão final e informação de
+   idempotência; o histórico completo e os comprovantes ficam num armazenamento durável separado.
+   A consulta precisa procurar também nesse arquivo antes de concluir que uma transação é
+   desconhecida. Apagar um COMMIT e depois responder ABORT por aborto presumido seria perigoso.
+   Os participantes também precisam reconhecer mensagens antigas para não aplicar crédito ou
+   débito outra vez. Se houver expiração, a API deve distinguir expirado de desconhecido e
+   definir um limite seguro para repetição de mensagens. PREPARADO ou DECIDIDA com confirmação
+   pendente não pode ser removido por um simples prazo.
+
+2. **Causalidade quando os relógios físicos discordam.** Uma agência pode registrar o voto SIM
+   com horário físico adiantado, fazendo a decisão COMMIT parecer anterior ao voto nos logs de
+   outra máquina. Um vetor do voto `[4,0,5]` e um da decisão `[4,4,9]` preservam essa precedência
+   causal, mesmo com os horários desencontrados. Os vetores também permitem distinguir os dois
+   preparos concorrentes de uma relação de causa e efeito. Nesta implementação, o vetor reinicia
+   em zero: não se deve comparar cegamente eventos de antes/depois do reinício como se fossem
+   da mesma execução. Persistir o vetor ou registrar a identidade de cada execução seria
+   necessário para analisar essas falhas sem a limitação já discutida na Parte A.

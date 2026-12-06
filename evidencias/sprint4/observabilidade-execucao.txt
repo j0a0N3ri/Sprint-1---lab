@@ -1,0 +1,70 @@
+TRANSACOES.JS APOS COMMIT:
+Consulta: 06/12/2026, 11:43:16 (America/Sao_Paulo)
+Filtro txId: f87210b2-61b6-4c5e-9aef-9ff91abeca30
+
+=== Agencia 0 (http://localhost:4000) ===
+  vetor=[35, 43, 14]
+  [participante] f87210b2 DEBITO conta 2283198 valor 100 estado=COMMITADO coord=2
+
+=== Agencia 1 (http://localhost:4001) ===
+  vetor=[32, 46, 15]
+  [participante] f87210b2 CREDITO conta 2283199 valor 100 estado=COMMITADO coord=2
+
+=== Agencia 2 (http://localhost:4002) ===
+  vetor=[35, 46, 19]
+  [coordenador] f87210b2 estado=CONCLUIDA decisao=COMMIT
+
+
+2026-12-06T11:43:16-03:00 — CENARIO 5
+ANTES: {"soma_global": "19845", "reserva_global": "0", "participacoes_preparadas": 0}
+$ docker compose exec -T agencia-2 rm -f /dados/falha-2-coordenador-antes-de-decidir.consumida
+
+$ docker compose up -d --force-recreate --no-deps --wait agencia-2
+Container iceibank-agencia-2-1 Recreate
+ Container iceibank-agencia-2-1 Recreated
+ Container iceibank-agencia-2-1 Starting
+ Container iceibank-agencia-2-1 Started
+ Container iceibank-agencia-2-1 Waiting
+ Container iceibank-agencia-2-1 Healthy
+a87e75235411ed1b1ca4d94f4ffb41347920873fb53d9ff896a6f0b53a0506db
+Reinicio automatico desativado so para observar o bloqueio
+PONTO DE QUEDA observado: coordenador-antes-de-decidir
+$ docker compose stop --timeout 2 agencia-2
+Container iceibank-agencia-2-1 Stopping
+ Container iceibank-agencia-2-1 Stopped
+BLOQUEIO: {"soma_global": "19845", "reserva_global": "1000", "participacoes_preparadas": 2}
+SAQUE de 1000: HTTP 422; {'erro': 'Saldo insuficiente.'}
+Lideres vistos pelas agencias restantes: [1, 1]
+TRANSACOES.JS DURANTE O BLOQUEIO:
+Consulta: 06/12/2026, 11:43:33 (America/Sao_Paulo)
+Filtro txId: 7f99158a-4bec-4c05-a4d7-1d3af3ac43cd
+
+=== Agencia 0 (http://localhost:4000) ===
+  vetor=[53, 66, 25]
+  [participante] 7f99158a DEBITO conta 1689060 valor 1000 estado=PREPARADO coord=2
+
+=== Agencia 1 (http://localhost:4001) ===
+  vetor=[49, 66, 25]
+  [participante] 7f99158a CREDITO conta 1689061 valor 1000 estado=PREPARADO coord=2
+
+=== Agencia 2 (http://localhost:4002) ===
+  fora do ar ou sem resposta valida dentro de 2 segundos
+
+$ docker compose start agencia-2
+Container iceibank-rabbitmq-1 Waiting
+ Container iceibank-rabbitmq-1 Healthy
+ Container iceibank-agencia-2-1 Starting
+ Container iceibank-agencia-2-1 Started
+CLIENTE: {"http": 503, "corpo": {"erro": "Coordenador ou agencia de origem indisponivel. A transacao pode estar em recuperacao; consulte os saldos antes de repetir."}}
+TRANSACAO: 7f99158a-4bec-4c05-a4d7-1d3af3ac43cd
+DEPOIS: {"soma_global": "19845", "reserva_global": "0", "participacoes_preparadas": 0}
+SALDOS DO TESTE: ['1000', '0']
+OK: soma global preservada; nenhuma reserva ou participacao PREPARADA restante
+$ docker compose up -d --force-recreate --no-deps --wait agencia-2
+Container iceibank-agencia-2-1 Recreate
+ Container iceibank-agencia-2-1 Recreated
+ Container iceibank-agencia-2-1 Starting
+ Container iceibank-agencia-2-1 Started
+ Container iceibank-agencia-2-1 Waiting
+ Container iceibank-agencia-2-1 Healthy
+Observabilidade validada apos COMMIT e durante o bloqueio real.

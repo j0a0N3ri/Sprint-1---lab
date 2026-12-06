@@ -1,4 +1,4 @@
-# ICEIBank — Sprint 4 (Partes A a D)
+# ICEIBank — Sprint 4 (Partes A a E)
 
 Banco simplificado dividido em tres agencias independentes. As contas sao particionadas entre
 as agencias, as rotas bancarias sao protegidas por JWT e as transferencias usam 2PC por HTTP.
@@ -420,3 +420,36 @@ O saque sem saldo disponível responde 422, inclusive quando o dinheiro está re
 Essa resposta foi ajustada após a primeira execução do cenário 5. Resultados, divergências,
 respostas conceituais e limitações da soma distribuída estão em `RESPOSTAS.md`, Parte D.
 As capturas e os registros reais estão em `evidencias/sprint4/`.
+
+
+## Parte E — Observabilidade das transações
+
+`agencia/transacoes.js` é uma ferramenta Node.js independente do backend Java, sem dependências
+npm. Use Node.js com `fetch` nativo. Na raiz do repositório, pelo PowerShell:
+
+```powershell
+$env:TOKEN_INTERNO = "mesmo valor configurado no .env"
+node agencia/transacoes.js
+node agencia/transacoes.js --tx "ID-COMPLETO-RETORNADO-PELA-API"
+```
+
+O segredo vem da variável de ambiente; ele não aparece na saída. As URLs seguem `PORTA_BASE`,
+`AGENCIAS_HOSTS` e `AGENCIA_URL_0` a `AGENCIA_URL_2`, com padrão localhost:4000 a 4002.
+Cada consulta tem timeout de dois segundos. O script identifica HTTP 401 e continua consultando
+as outras agências se uma não responder. Os IDs abreviados nas linhas não substituem o ID
+completo usado no filtro.
+
+Para reproduzir a verificação após COMMIT e durante um bloqueio real:
+
+```bash
+python3 scripts/verificar-parte-e.py
+```
+
+A automação lê o segredo do `.env`, cria contas próprias e repete o cenário 5 com a coordenadora
+parada. O script de consulta roda antes da retomada da agência 2; depois a automação recupera
+a transação e restaura os containers. A opção usada pelo verificador da Parte D é
+`--cenario 5 --rotulo observabilidade --observar-transacoes`.
+
+No bloqueio, a ferramenta HTTP mostra PREPARADO nos participantes e fora do ar no coordenador.
+PREPARANDO no coordenador foi confirmado separadamente pelo volume, como explicado em
+`RESPOSTAS.md`. As saídas e os prints estão em `evidencias/sprint4/transacoes-*`.

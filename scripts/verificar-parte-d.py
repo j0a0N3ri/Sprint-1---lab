@@ -119,7 +119,7 @@ def guardar_logs(numero, inicio, tx_id, sufixo):
     return linhas
 
 
-def cenario(numero, sufixo=""):
+def cenario(numero, sufixo="", observar=False):
     inicio = agora()
     print(f"\n{inicio} — CENARIO {numero}", flush=True)
     interno = api.token_interno()
@@ -180,6 +180,23 @@ def cenario(numero, sufixo=""):
                 bloqueadas = guardar_logs(numero, inicio, tx_id, sufixo)
                 assert any("2PC_BLOQUEADA_AGUARDANDO_COORDENADOR" in linha for linha in bloqueadas), bloqueadas
                 resultado["http_saque_conforme_roteiro"] = status_saque == 422
+                if observar:
+                    env_node = dict(os.environ)
+                    env_node["TOKEN_INTERNO"] = interno["x-token-interno"]
+                    consulta = executar("node", "agencia/transacoes.js", "--tx", tx_id,
+                        env=env_node, capturar=True)
+                    assert consulta.stdout.count("estado=PREPARADO") == 2, consulta.stdout
+                    assert "fora do ar" in consulta.stdout, consulta.stdout
+                    assert "[coordenador]" not in consulta.stdout, consulta.stdout
+                    (SAIDA / "transacoes-bloqueio.txt").write_text(consulta.stdout)
+                    # O script HTTP nao consulta uma agencia parada. Este dado vem do volume.
+                    coordenacao = estados[2]["coordenacoes"][tx_id]
+                    assert coordenacao["estado"] == "PREPARANDO" and coordenacao["decisao"] is None
+                    (SAIDA / "transacoes-coordenador-parado.json").write_text(json.dumps({
+                        "fonte": "Volume da agencia 2, montado somente para leitura durante o bloqueio",
+                        "coordenacao": coordenacao,
+                    }, indent=2, ensure_ascii=False, default=str) + "\n")
+                    print("TRANSACOES.JS DURANTE O BLOQUEIO:\n" + consulta.stdout, flush=True)
                 # Retoma antes de conferir o contrato HTTP, para nao deixar reservas presas se falhar.
                 compose("start", "agencia-2")
             try:
@@ -236,8 +253,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cenario", type=int, choices=range(1, 6))
     parser.add_argument("--rotulo", default="")
+    parser.add_argument("--observar-transacoes", action="store_true")
     args = parser.parse_args()
     if args.rotulo and not args.rotulo.replace("-", "").isalnum():
         parser.error("Rotulo precisa conter apenas letras, numeros e hifens")
     for numero in ([args.cenario] if args.cenario else range(1, 6)):
-        cenario(numero, "-" + args.rotulo if args.rotulo else "")
+        cenario(numero, "-" + args.rotulo if args.rotulo else "", args.observar_transacoes)

@@ -1,0 +1,47 @@
+{
+  "cenario": 5,
+  "inicio": "2026-12-06T11:43:16-03:00",
+  "origem": 1689060,
+  "destino": 1689061,
+  "antes": {
+    "soma_global": "19845",
+    "reserva_global": "0",
+    "participacoes_preparadas": 0
+  },
+  "durante_bloqueio": {
+    "soma_global": "19845",
+    "reserva_global": "1000",
+    "participacoes_preparadas": 2
+  },
+  "txId": "7f99158a-4bec-4c05-a4d7-1d3af3ac43cd",
+  "saque_durante_bloqueio": {
+    "http": 422,
+    "resposta": {
+      "erro": "Saldo insuficiente."
+    }
+  },
+  "lideres_sem_coordenador": [
+    1,
+    1
+  ],
+  "http_saque_conforme_roteiro": true,
+  "cliente": {
+    "http": 503,
+    "corpo": {
+      "erro": "Coordenador ou agencia de origem indisponivel. A transacao pode estar em recuperacao; consulte os saldos antes de repetir."
+    }
+  },
+  "decisao": "ABORT",
+  "depois": {
+    "soma_global": "19845",
+    "reserva_global": "0",
+    "participacoes_preparadas": 0
+  },
+  "saldos_teste": [
+    "1000",
+    "0"
+  ],
+  "resolvida_por_consulta": false,
+  "aborto_presumido": true,
+  "sucesso": true
+}

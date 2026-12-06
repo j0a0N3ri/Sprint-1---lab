@@ -99,3 +99,24 @@ arquivos sem o sufixo `inicial`. O resumo da suíte após o ajuste está em `tes
 Os testes conferem a soma de todas as contas em estados estáveis e durante o bloqueio. Eles não
 provam leitura global atômica durante a aplicação de COMMIT em processos separados.
 Para reproduzir: `python3 scripts/verificar-parte-d.py`.
+
+
+## Parte E — Script de observabilidade
+
+| Arquivo | Origem |
+|---|---|
+| `transacoes-commit.txt` | Saída real de `transacoes.js --tx ID` após um COMMIT |
+| `transacoes-bloqueio.txt` | Saída real durante bloqueio, com agência 2 parada |
+| `transacoes-completo.txt` | Consulta padrão, sem filtro, após a recuperação |
+| `transacoes-coordenador-parado.json` | Leitura do volume, separada da ferramenta HTTP, mostrando PREPARANDO |
+| `transacoes-validacao.txt` | Verificações de sintaxe, filtro e token ausente/incorreto |
+| `observabilidade-execucao.txt` | Execução completa da automação da Parte E |
+| `falha-cenario-5-observabilidade.*` | Recuperação e soma global da repetição do bloqueio para esta parte |
+
+`transacoes-js.png` e `transacoes-js-commit.png` são capturas de janelas reais do Terminal
+revisando as saídas do script, com a data da consulta e a data da captura visíveis.
+Durante a consulta bloqueada, o coordenador apareceu fora do ar; PREPARANDO foi verificado
+no volume e está identificado como outra fonte. Ao terminar, a soma permaneceu igual e
+as reservas foram liberadas.
+
+Reprodução: `python3 scripts/verificar-parte-e.py`.

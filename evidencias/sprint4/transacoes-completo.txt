@@ -1,0 +1,65 @@
+Consulta: 06/12/2026, 11:45:55 (America/Sao_Paulo)
+
+=== Agencia 0 (http://localhost:4000) ===
+  vetor=[59, 75, 25]
+  [participante] manual-4 DEBITO conta 761313 valor 100 estado=COMMITADO coord=2
+  [participante] manual-4 DEBITO conta 761313 valor 100 estado=ABORTADO coord=2
+  [participante] manual-4 DEBITO conta 761313 valor 901 estado=ABORTADO coord=2
+  [participante] manual-4 CREDITO conta 761319 valor 100 estado=ABORTADO coord=2
+  [participante] manual-4 DEBITO conta 761313 valor 100 estado=COMMITADO coord=2
+  [participante] manual-4 CREDITO conta 761316 valor 100 estado=COMMITADO coord=2
+  [participante] manual-4 DEBITO conta 761313 valor 100 estado=ABORTADO coord=2
+  [participante] manual-5 DEBITO conta 876624 valor 100 estado=COMMITADO coord=2
+  [participante] manual-5 DEBITO conta 876624 valor 100 estado=ABORTADO coord=2
+  [participante] manual-5 DEBITO conta 876624 valor 901 estado=ABORTADO coord=2
+  [participante] manual-5 CREDITO conta 876630 valor 100 estado=ABORTADO coord=2
+  [participante] manual-5 DEBITO conta 876624 valor 100 estado=COMMITADO coord=2
+  [participante] manual-5 CREDITO conta 876627 valor 100 estado=COMMITADO coord=2
+  [participante] manual-5 DEBITO conta 876624 valor 100 estado=ABORTADO coord=2
+  [participante] d6beed4f DEBITO conta 956082 valor 100 estado=COMMITADO coord=2
+  [participante] 0cdfa7b7 DEBITO conta 956082 valor 901 estado=ABORTADO coord=2
+  [participante] 909d0be4 CREDITO conta 99 valor 100 estado=ABORTADO coord=2
+  [participante] 909d0be4 DEBITO conta 956082 valor 100 estado=ABORTADO coord=2
+  [participante] 78eacc81 DEBITO conta 956082 valor 50 estado=COMMITADO coord=2
+  [participante] 78eacc81 CREDITO conta 956085 valor 50 estado=COMMITADO coord=2
+  [participante] a4cc6db0 DEBITO conta 956082 valor 25 estado=COMMITADO coord=2
+  [participante] a5c70516 DEBITO conta 956082 valor 10 estado=COMMITADO coord=2
+  [participante] a8c305a5 DEBITO conta 1630134 valor 100 estado=ABORTADO coord=2
+  [participante] 73be6793 DEBITO conta 1505889 valor 100 estado=ABORTADO coord=2
+  [participante] dd771c7e DEBITO conta 1567416 valor 100 estado=ABORTADO coord=2
+  [participante] d7ad0232 DEBITO conta 1659816 valor 100 estado=COMMITADO coord=2
+  [participante] d420d90d DEBITO conta 1704264 valor 1000 estado=ABORTADO coord=2
+  [participante] 8ea5ec82 DEBITO conta 1717692 valor 1000 estado=ABORTADO coord=2
+  [participante] f87210b2 DEBITO conta 2283198 valor 100 estado=COMMITADO coord=2
+  [participante] 7f99158a DEBITO conta 1689060 valor 1000 estado=ABORTADO coord=2
+
+=== Agencia 1 (http://localhost:4001) ===
+  vetor=[49, 77, 25]
+  [participante] d6beed4f CREDITO conta 956083 valor 100 estado=COMMITADO coord=2
+  [participante] 0cdfa7b7 CREDITO conta 956083 valor 901 estado=ABORTADO coord=2
+  [participante] a5c70516 CREDITO conta 956083 valor 10 estado=COMMITADO coord=2
+  [participante] 73be6793 CREDITO conta 1505890 valor 100 estado=ABORTADO coord=2
+  [participante] dd771c7e CREDITO conta 1567417 valor 100 estado=ABORTADO coord=2
+  [participante] d7ad0232 CREDITO conta 1659817 valor 100 estado=COMMITADO coord=2
+  [participante] d420d90d CREDITO conta 1704265 valor 1000 estado=ABORTADO coord=2
+  [participante] 8ea5ec82 CREDITO conta 1717693 valor 1000 estado=ABORTADO coord=2
+  [participante] f87210b2 CREDITO conta 2283199 valor 100 estado=COMMITADO coord=2
+  [participante] 7f99158a CREDITO conta 1689061 valor 1000 estado=ABORTADO coord=2
+
+=== Agencia 2 (http://localhost:4002) ===
+  vetor=[0, 0, 4]
+  [coordenador] d6beed4f estado=CONCLUIDA decisao=COMMIT
+  [coordenador] 0cdfa7b7 estado=CONCLUIDA decisao=ABORT
+  [coordenador] 909d0be4 estado=CONCLUIDA decisao=ABORT
+  [coordenador] 78eacc81 estado=CONCLUIDA decisao=COMMIT
+  [coordenador] a4cc6db0 estado=CONCLUIDA decisao=COMMIT
+  [coordenador] a5c70516 estado=CONCLUIDA decisao=COMMIT
+  [coordenador] a8c305a5 estado=CONCLUIDA decisao=ABORT
+  [coordenador] 73be6793 estado=CONCLUIDA decisao=ABORT
+  [coordenador] dd771c7e estado=CONCLUIDA decisao=ABORT
+  [coordenador] d7ad0232 estado=CONCLUIDA decisao=COMMIT
+  [coordenador] d420d90d estado=CONCLUIDA decisao=ABORT
+  [coordenador] 8ea5ec82 estado=CONCLUIDA decisao=ABORT
+  [coordenador] f87210b2 estado=CONCLUIDA decisao=COMMIT
+  [coordenador] 7f99158a estado=CONCLUIDA decisao=ABORT
+  [participante] a4cc6db0 CREDITO conta 956084 valor 25 estado=COMMITADO coord=2
