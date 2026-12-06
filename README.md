@@ -1,4 +1,4 @@
-# ICEIBank — Sprint 4 (Partes A, B e C)
+# ICEIBank — Sprint 4 (Partes A a D)
 
 Banco simplificado dividido em tres agencias independentes. As contas sao particionadas entre
 as agencias, as rotas bancarias sao protegidas por JWT e as transferencias usam 2PC por HTTP.
@@ -387,11 +387,36 @@ como erro e não entra na fila offline. Uma perda de conexão não prova que a t
 Repetir a decisão interna é idempotente; repetir o pedido público cria outra transação.
 
 Os pontos de falha desta parte são `coordenador-antes-de-decidir` e `coordenador-apos-decidir`.
-Os testes unitários simulam o encerramento nesses pontos. Os cenários de quedas reais e bloqueio
-serão exercitados na Parte D. A publicação de comprovantes permanece para a Parte F.
+Os testes unitários simulam o encerramento nesses pontos. Os cenários reais de queda e bloqueio
+foram exercitados na Parte D. A publicação de comprovantes permanece para a Parte F.
 
 Os resultados reais da API e os logs das duas fases estão em `evidencias/sprint4/coordenador-2pc.txt`
 e `evidencias/sprint4/2pc-logs.txt`. Os prints `2pc-commit.png` e `2pc-abort.png` foram capturados
 em janelas reais do Terminal em 2026-12-06. Eles exibem a revisão dos registros da execução,
 com a data original e a data da captura. Os eventos selecionados aparecem por `horaParede`;
 os arquivos de texto preservam os registros completos.
+
+
+## Parte D — Repetir os testes reais de falha
+
+```bash
+python3 scripts/verificar-parte-d.py
+# Ou apenas um cenario:
+python3 scripts/verificar-parte-d.py --cenario 5
+```
+
+O script para/recria containers, cria contas próprias e remove somente o marcador do ponto
+selecionado. Não apaga contas ou volumes nem altera o `.env`. Cada cenário desativa a injeção
+no encerramento e restaura os serviços; no teste de bloqueio, também restaura `on-failure`.
+As somas de todas as contas são lidas dos volumes por containers auxiliares somente de leitura.
+A checagem final aguarda CONCLUIDA e ausência de promessas PREPARADAS. O bloqueio intermediário
+é esperado e termina quando a coordenadora original volta.
+
+`System.exit(1)` passa pelo fechamento do Spring antes do Docker reiniciar; os testes aguardam
+a recuperação com prazo limitado. No bloqueio, o script desativa o reinício automático e usa
+`docker compose stop --timeout 2` depois do marcador para impedir a volta prematura da líder.
+
+O saque sem saldo disponível responde 422, inclusive quando o dinheiro está reservado.
+Essa resposta foi ajustada após a primeira execução do cenário 5. Resultados, divergências,
+respostas conceituais e limitações da soma distribuída estão em `RESPOSTAS.md`, Parte D.
+As capturas e os registros reais estão em `evidencias/sprint4/`.

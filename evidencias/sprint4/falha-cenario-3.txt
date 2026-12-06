@@ -1,0 +1,25 @@
+
+2026-12-06T10:33:38-03:00 — CENARIO 3
+ANTES: {"soma_global": "14845", "reserva_global": "0", "participacoes_preparadas": 0}
+$ docker compose exec -T agencia-2 rm -f /dados/falha-2-coordenador-antes-de-decidir.consumida
+
+$ docker compose up -d --force-recreate --no-deps --wait agencia-2
+Container iceibank-agencia-2-1 Recreate
+ Container iceibank-agencia-2-1 Recreated
+ Container iceibank-agencia-2-1 Starting
+ Container iceibank-agencia-2-1 Started
+ Container iceibank-agencia-2-1 Waiting
+ Container iceibank-agencia-2-1 Healthy
+PONTO DE QUEDA observado: coordenador-antes-de-decidir
+CLIENTE: {"http": 503, "corpo": {"erro": "Coordenador ou agencia de origem indisponivel. A transacao pode estar em recuperacao; consulte os saldos antes de repetir."}}
+TRANSACAO: dd771c7e-c358-48e3-8212-9485cc1170e8
+DEPOIS: {"soma_global": "14845", "reserva_global": "0", "participacoes_preparadas": 0}
+SALDOS DO TESTE: ['1000', '0']
+OK: soma global preservada; nenhuma reserva ou participacao PREPARADA restante
+$ docker compose up -d --force-recreate --no-deps --wait agencia-2
+Container iceibank-agencia-2-1 Recreate
+ Container iceibank-agencia-2-1 Recreated
+ Container iceibank-agencia-2-1 Starting
+ Container iceibank-agencia-2-1 Started
+ Container iceibank-agencia-2-1 Waiting
+ Container iceibank-agencia-2-1 Healthy

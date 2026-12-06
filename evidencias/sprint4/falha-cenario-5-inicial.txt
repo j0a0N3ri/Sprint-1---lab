@@ -1,0 +1,35 @@
+
+2026-12-06T10:36:20-03:00 — CENARIO 5
+ANTES: {"soma_global": "16845", "reserva_global": "0", "participacoes_preparadas": 0}
+$ docker compose exec -T agencia-2 rm -f /dados/falha-2-coordenador-antes-de-decidir.consumida
+
+$ docker compose up -d --force-recreate --no-deps --wait agencia-2
+Container iceibank-agencia-2-1 Recreate
+ Container iceibank-agencia-2-1 Recreated
+ Container iceibank-agencia-2-1 Starting
+ Container iceibank-agencia-2-1 Started
+ Container iceibank-agencia-2-1 Waiting
+ Container iceibank-agencia-2-1 Healthy
+742aecf58a6a1209eac383e8b209c5985033913a1bd44aabc5d413c61f2607b6
+Reinicio automatico desativado so para observar o bloqueio
+PONTO DE QUEDA observado: coordenador-antes-de-decidir
+$ docker compose stop --timeout 2 agencia-2
+Container iceibank-agencia-2-1 Stopping
+ Container iceibank-agencia-2-1 Stopped
+BLOQUEIO: {"soma_global": "16845", "reserva_global": "1000", "participacoes_preparadas": 2}
+SAQUE de 1000: HTTP 400; {'erro': 'Saldo insuficiente.'}
+Lideres vistos pelas agencias restantes: [1, 1]
+DIVERGENCIA: ['agencia-2-1  | [FALHA INJETADA] coordenador-antes-de-decidir: derrubando a agencia 2']
+$ docker compose up -d --force-recreate --no-deps --wait agencia-2
+Container iceibank-agencia-2-1 Recreate
+ Container iceibank-agencia-2-1 Recreated
+ Container iceibank-agencia-2-1 Starting
+ Container iceibank-agencia-2-1 Started
+ Container iceibank-agencia-2-1 Waiting
+ Container iceibank-agencia-2-1 Healthy
+Traceback (most recent call last):
+  File "/Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/scripts/verificar-parte-d.py", line 240, in <module>
+    cenario(numero, "-" + args.rotulo if args.rotulo else "")
+  File "/Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/scripts/verificar-parte-d.py", line 178, in cenario
+    assert any("2PC_BLOQUEADA_AGUARDANDO_COORDENADOR" in linha for linha in bloqueadas), bloqueadas
+AssertionError: ['agencia-2-1  | [FALHA INJETADA] coordenador-antes-de-decidir: derrubando a agencia 2']

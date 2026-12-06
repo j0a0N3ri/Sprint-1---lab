@@ -1,0 +1,19 @@
+
+2026-12-06T10:30:42-03:00 — CENARIO 1
+ANTES: {"soma_global": "12845", "reserva_global": "0", "participacoes_preparadas": 0}
+$ docker compose stop agencia-1
+Container iceibank-agencia-1-1 Stopping
+ Container iceibank-agencia-1-1 Stopped
+CLIENTE: {"http": 422, "corpo": {"txId": "a8c305a5-0315-42fb-b38d-8780bf9599ee", "resultado": "ABORT", "motivos": ["Agencia nao respondeu ou enviou um voto invalido."], "pendentesDeConfirmacao": [1], "mensagem": "Transferencia abortada: Agencia nao respondeu ou enviou um voto invalido.", "erro": "Transferencia abortada: Agencia nao respondeu ou enviou um voto invalido.", "tipo": "ENTRE_AGENCIAS", "agenciaDestino": 1, "timestampVetorial": [75, 48, 107]}}
+TRANSACAO: a8c305a5-0315-42fb-b38d-8780bf9599ee
+$ docker compose start agencia-1
+Container iceibank-rabbitmq-1 Waiting
+ Container iceibank-rabbitmq-1 Healthy
+ Container iceibank-agencia-1-1 Starting
+ Container iceibank-agencia-1-1 Started
+DEPOIS: {"soma_global": "12845", "reserva_global": "0", "participacoes_preparadas": 0}
+SALDOS DO TESTE: ['1000', '0']
+OK: soma global preservada; nenhuma reserva ou participacao PREPARADA restante
+$ docker compose start agencia-1
+Container iceibank-rabbitmq-1 Waiting
+ Container iceibank-rabbitmq-1 Healthy

@@ -756,3 +756,161 @@ que nada foi aplicado: o COMMIT pode já estar em disco. A mensagem orienta cons
 antes de repetir. A transferência pública continua exigindo JWT e autorização sobre a origem.
 O Flutter recebeu somente o ajuste necessário de prazo e mensagem de resultado incerto;
 as alterações que já estavam pendentes no aplicativo foram preservadas.
+
+
+## Parte D — Testes reais de falha (2026-12-06)
+
+Os cenários foram executados em containers reais com `scripts/verificar-parte-d.py`.
+Cada cenário criou contas próprias com saldo inicial de 1000 na origem e 0 no destino.
+A soma global inclui **todas as contas das três agências**, lidas dos volumes em modo somente
+leitura, inclusive quando uma agência estava parada. As verificações finais aguardaram
+CONCLUIDA e ausência de participações PREPARADAS.
+
+| Cenário | HTTP observado | Decisão final | Soma global antes → depois | Reserva final |
+|---|---|---|---|---|
+| 1 | 422 | ABORT | 12845 → 12845 | 0 |
+| 2 | 422 | ABORT | 13845 → 13845 | 0 |
+| 3 | 503 | ABORT | 14845 → 14845 | 0 |
+| 4 | 503 | COMMIT | 15845 → 15845 | 0 |
+| 5 | 503 | ABORT | 17845 → 17845 | 0 |
+
+As somas mudam **entre** cenários porque cada preparação cria e financia novas contas de teste.
+O total de cada linha é comparado com ele mesmo antes/depois da transferência. A tentativa
+inicial do cenário 5 também foi preservada e criou suas próprias contas.
+
+### Cenário 1 — Participante fora do ar na fase 1
+
+**Ação:** parar a agência 1, transferir 100 da agência 0 para ela e depois iniciá-la novamente.
+**Esperado:** falta de voto produz ABORT e libera a reserva da origem.
+**Observado:** HTTP 422 com ABORT; a agência 1 ficou pendente de confirmação até voltar.
+A reentrega concluiu a transação. Origem/destino terminaram em 1000/0, sem reserva.
+A conexão recusada pode produzir a falha de voto antes de esgotar o timeout completo.
+
+Eventos extraídos dos logs (timestamps originais em UTC):
+
+```text
+2026-12-06T13:30:45.920906127Z agencia-2 2PC_VOTO_TIMEOUT txId=a8c305a5-0315-42fb-b38d-8780bf9599ee
+2026-12-06T13:30:45.929770793Z agencia-0 2PC_ABORT_APLICADO txId=a8c305a5-0315-42fb-b38d-8780bf9599ee
+2026-12-06T13:30:56.713529174Z agencia-2 2PC_CONCLUIDA txId=a8c305a5-0315-42fb-b38d-8780bf9599ee
+```
+
+### Cenário 2 — Participante cai após gravar SIM
+
+**Ação:** configurar `participante-apos-votar` na agência 0 e enviar o pedido pela líder 2,
+que permaneceu disponível para devolver a resposta ao cliente.
+**Esperado:** a promessa sobrevive, mas o voto não chega; a coordenadora decide ABORT.
+**Observado:** HTTP 422; a origem reiniciou automaticamente, consultou a coordenadora e
+registrou `2PC_RESOLVIDA_POR_CONSULTA`. Os saldos finais foram 1000/0 e a reserva voltou a zero.
+
+```text
+2026-12-06T13:31:53.554019255Z agencia-1 2PC_VOTO_SIM txId=73be6793-d6f3-49d4-aed7-f9afab79e67f
+2026-12-06T13:31:53.555651089Z agencia-0 2PC_VOTO_SIM txId=73be6793-d6f3-49d4-aed7-f9afab79e67f
+2026-12-06T13:31:55.546070340Z agencia-2 2PC_DECISAO_ABORT txId=73be6793-d6f3-49d4-aed7-f9afab79e67f
+2026-12-06T13:32:34.635027302Z agencia-0 2PC_RESOLVIDA_POR_CONSULTA txId=73be6793-d6f3-49d4-aed7-f9afab79e67f
+```
+
+Evidência visual: `evidencias/sprint4/falha-participante.png`.
+
+### Cenário 3 — Coordenadora cai antes da decisão
+
+**Ação:** configurar `coordenador-antes-de-decidir` na líder 2 e iniciar o pedido na agência 0.
+**Esperado:** participantes preparados aguardam; a recuperação decide ABORT por aborto presumido.
+**Observado:** o cliente recebeu 503. A líder voltou, registrou `2PC_ABORTO_PRESUMIDO` e
+reentregou ABORT. Origem/destino permaneceram em 1000/0 e todas as reservas foram liberadas.
+Nesta execução a reentrega venceu a consulta periódica dos participantes; por isso o caminho
+final não gerou `2PC_RESOLVIDA_POR_CONSULTA`. As duas formas entregam a mesma decisão durável.
+
+```text
+2026-12-06T13:33:49.346190462Z agencia-1 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR txId=dd771c7e-c358-48e3-8212-9485cc1170e8
+2026-12-06T13:33:51.017043171Z agencia-0 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR txId=dd771c7e-c358-48e3-8212-9485cc1170e8
+2026-12-06T13:34:27.875700549Z agencia-2 2PC_ABORTO_PRESUMIDO txId=dd771c7e-c358-48e3-8212-9485cc1170e8
+2026-12-06T13:34:28.438557591Z agencia-1 2PC_ABORT_APLICADO txId=dd771c7e-c358-48e3-8212-9485cc1170e8
+2026-12-06T13:34:28.443853174Z agencia-0 2PC_ABORT_APLICADO txId=dd771c7e-c358-48e3-8212-9485cc1170e8
+```
+
+Evidência visual: `evidencias/sprint4/falha-coordenador.png`.
+
+### Cenário 4 — Coordenadora cai após decidir COMMIT
+
+**Ação:** configurar `coordenador-apos-decidir` na líder 2 e iniciar o pedido pela agência 0.
+**Esperado:** a decisão já está em disco e deve ser entregue após a recuperação.
+**Observado:** o cliente recebeu 503, mas a líder reiniciou e entregou COMMIT. Os saldos
+terminaram em 900/100, mantendo o total global e sem reservas. O erro HTTP não significou ABORT.
+
+```text
+2026-12-06T13:34:44.852854668Z agencia-2 2PC_DECISAO_COMMIT txId=d7ad0232-0097-4931-8467-3fc2fb732ba6
+2026-12-06T13:35:25.855610090Z agencia-0 2PC_COMMIT_APLICADO txId=d7ad0232-0097-4931-8467-3fc2fb732ba6
+2026-12-06T13:35:25.856839423Z agencia-1 2PC_COMMIT_APLICADO txId=d7ad0232-0097-4931-8467-3fc2fb732ba6
+2026-12-06T13:35:25.882749382Z agencia-2 2PC_CONCLUIDA txId=d7ad0232-0097-4931-8467-3fc2fb732ba6
+```
+
+### Cenário 5 — Bloqueio enquanto a coordenadora não volta
+
+**Ação:** repetir a queda antes da decisão, desativar temporariamente o reinício automático
+somente do container 2 e pará-lo após observar o marcador. A transferência reservou os 1000
+da origem, permitindo testar um saque de 1000 sem ultrapassar o limite por operação.
+**Esperado:** soma preservada, reserva presa e saque recusado enquanto a coordenadora está fora.
+**Observado:** havia 1000 reservados e duas participações PREPARADAS. A API confirmou disponível
+zero e recusou o saque com 422. O Bully elegeu a agência 1 nas duas agências restantes, mas os
+participantes continuaram aguardando a coordenadora original 2. Quando ela voltou, o aborto
+presumido liberou a reserva. O total global permaneceu 17845 durante o bloqueio e após a recuperação.
+A política `on-failure` e a configuração sem falhas foram restauradas ao terminar.
+
+```text
+2026-12-06T13:40:18.906282545Z agencia-1 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR txId=8ea5ec82-be75-451f-b390-5a2016e6652f
+2026-12-06T13:40:19.063006753Z agencia-0 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR txId=8ea5ec82-be75-451f-b390-5a2016e6652f
+2026-12-06T13:40:27.417289174Z agencia-2 2PC_ABORTO_PRESUMIDO txId=8ea5ec82-be75-451f-b390-5a2016e6652f
+2026-12-06T13:40:27.856505799Z agencia-0 2PC_ABORT_APLICADO txId=8ea5ec82-be75-451f-b390-5a2016e6652f
+2026-12-06T13:40:27.866828799Z agencia-1 2PC_ABORT_APLICADO txId=8ea5ec82-be75-451f-b390-5a2016e6652f
+```
+
+Evidência visual: `evidencias/sprint4/bloqueio.png`.
+
+### Divergências encontradas e correções
+
+Na primeira tentativa do cenário 5, o bloqueio financeiro funcionou, mas o saque respondeu
+**400**, herdado das sprints anteriores. O roteiro pede 422. A resposta foi corrigida e o teste
+de persistência passou a conferir explicitamente 422 ao tentar gastar saldo reservado.
+
+O verificador também usou um filtro de logs sem `txId` antes de identificá-lo, deixando de
+incluir os eventos de bloqueio na conferência. O filtro foi corrigido para obter o ID no
+estado durável antes da seleção. Essa falha era do script de teste, não uma ausência de bloqueio.
+A tentativa original ficou em `falha-cenario-5-inicial.*`, marcada como falha, com o resultado
+da recuperação posterior. A repetição corrigida está em `falha-cenario-5.*` e passou.
+
+As capturas são janelas reais do Terminal mostrando a revisão dos registros identificados,
+com data original e data da captura. Os eventos resumidos foram ordenados por `horaParede`;
+os arquivos `falha-cenario-N-logs.txt` preservam as linhas originais.
+
+**Limite da verificação:** a soma foi conferida antes, durante o bloqueio e após estabilizar.
+Isso não prova visibilidade atômica em todos os instantes: uma leitura distribuída durante
+aplicações de COMMIT por HTTP pode observar uma agência antes da outra. O 2PC garante a decisão
+comum e sua recuperação; ele não oferece uma leitura global instantânea dos três arquivos.
+
+### Perguntas — Parte D
+
+1. **SIM é promessa, não decisão.** O participante garantiu que consegue aplicar a operação,
+   mas ainda deve aceitar COMMIT ou ABORT da coordenadora. Se a resposta SIM se perde, a
+   coordenadora pode decidir ABORT por falta do voto. O participante não aplicou o débito na
+   fase 1: ao consultar a coordenadora, descobre o ABORT e libera a reserva. A decisão durável
+   da coordenadora prevalece; não há votos e decisões finais competindo.
+
+2. **É perda de disponibilidade/progresso (liveness).** A reserva impede gastar dinheiro já
+   prometido e preserva a segurança (safety). A operação não progride sem a coordenadora,
+   embora os participantes estejam ativos. Abortar por conta própria poderia violar safety.
+
+3. **O resultado é incerto para o cliente.** Uma falha de comunicação não significa falha da
+   transferência. Para um banco, devolver só um erro genérico é insuficiente: a API deveria
+   oferecer um identificador conhecido pelo cliente, consulta pública autenticada de status
+   e comprovante por `txId`. Uma chave de idempotência persistida também evita criar outra
+   transferência quando o cliente repete o pedido. Hoje a consulta `/2pc/status` é interna;
+   a consulta de comprovante prevista na Parte F ainda será implementada. Não se deve entregar
+   o segredo interno ao cliente para resolver isso.
+
+4. **A coordenadora original resolve as transações antigas.** A nova líder pode coordenar
+   novos pedidos, mas não herda o arquivo de decisões da antiga. Os participantes continuam
+   consultando o ID registrado na preparação. No teste, a líder mudou para 1 e a reserva ficou
+   presa até 2 voltar. O código cobre a recuperação da antiga coordenadora e preserva COMMIT
+   já gravado; não cobre sua perda permanente. Para assumir essas transações sem ela, faltaria
+   replicar seu registro durável e definir recuperação/transferência de responsabilidade com
+   consenso e proteção contra duas coordenadoras, além da eleição Bully.

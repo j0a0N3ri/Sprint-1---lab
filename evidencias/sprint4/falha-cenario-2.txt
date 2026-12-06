@@ -1,0 +1,25 @@
+
+2026-12-06T10:31:44-03:00 — CENARIO 2
+ANTES: {"soma_global": "13845", "reserva_global": "0", "participacoes_preparadas": 0}
+$ docker compose exec -T agencia-0 rm -f /dados/falha-0-participante-apos-votar.consumida
+
+$ docker compose up -d --force-recreate --no-deps --wait agencia-0
+Container iceibank-agencia-0-1 Recreate
+ Container iceibank-agencia-0-1 Recreated
+ Container iceibank-agencia-0-1 Starting
+ Container iceibank-agencia-0-1 Started
+ Container iceibank-agencia-0-1 Waiting
+ Container iceibank-agencia-0-1 Healthy
+PONTO DE QUEDA observado: participante-apos-votar
+CLIENTE: {"http": 422, "corpo": {"txId": "73be6793-d6f3-49d4-aed7-f9afab79e67f", "resultado": "ABORT", "motivos": ["Agencia nao respondeu ou enviou um voto invalido."], "pendentesDeConfirmacao": [0], "mensagem": "Transferencia abortada: Agencia nao respondeu ou enviou um voto invalido.", "erro": "Transferencia abortada: Agencia nao respondeu ou enviou um voto invalido.", "tipo": "ENTRE_AGENCIAS", "agenciaDestino": 1, "timestampVetorial": [75, 65, 136]}}
+TRANSACAO: 73be6793-d6f3-49d4-aed7-f9afab79e67f
+DEPOIS: {"soma_global": "13845", "reserva_global": "0", "participacoes_preparadas": 0}
+SALDOS DO TESTE: ['1000', '0']
+OK: soma global preservada; nenhuma reserva ou participacao PREPARADA restante
+$ docker compose up -d --force-recreate --no-deps --wait agencia-0
+Container iceibank-agencia-0-1 Recreate
+ Container iceibank-agencia-0-1 Recreated
+ Container iceibank-agencia-0-1 Starting
+ Container iceibank-agencia-0-1 Started
+ Container iceibank-agencia-0-1 Waiting
+ Container iceibank-agencia-0-1 Healthy

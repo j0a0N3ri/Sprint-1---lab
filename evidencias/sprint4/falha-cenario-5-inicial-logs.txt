@@ -1,0 +1,2 @@
+2026-12-06T10:36:20-03:00
+agencia-2-1  | [FALHA INJETADA] coordenador-antes-de-decidir: derrubando a agencia 2

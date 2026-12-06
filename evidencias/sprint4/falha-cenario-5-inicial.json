@@ -1,0 +1,37 @@
+{
+  "cenario": 5,
+  "inicio": "2026-12-06T10:36:20-03:00",
+  "origem": 1704264,
+  "destino": 1704265,
+  "antes": {
+    "soma_global": "16845",
+    "reserva_global": "0",
+    "participacoes_preparadas": 0
+  },
+  "durante_bloqueio": {
+    "soma_global": "16845",
+    "reserva_global": "1000",
+    "participacoes_preparadas": 2
+  },
+  "saque_durante_bloqueio": {
+    "http": 400,
+    "resposta": {
+      "erro": "Saldo insuficiente."
+    }
+  },
+  "lideres_sem_coordenador": [
+    1,
+    1
+  ],
+  "sucesso": false,
+  "falha": "['agencia-2-1  | [FALHA INJETADA] coordenador-antes-de-decidir: derrubando a agencia 2']",
+  "recuperacao_apos_tentativa": {
+    "txId": "d420d90d-4bae-4635-a350-08c244c05dd8",
+    "decisao": "ABORT",
+    "depois": {
+      "soma_global": "16845",
+      "reserva_global": "0",
+      "participacoes_preparadas": 0
+    }
+  }
+}

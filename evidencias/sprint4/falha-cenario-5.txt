@@ -1,0 +1,38 @@
+
+2026-12-06T10:40:08-03:00 — CENARIO 5
+ANTES: {"soma_global": "17845", "reserva_global": "0", "participacoes_preparadas": 0}
+$ docker compose exec -T agencia-2 rm -f /dados/falha-2-coordenador-antes-de-decidir.consumida
+
+$ docker compose up -d --force-recreate --no-deps --wait agencia-2
+Container iceibank-agencia-2-1 Recreate
+ Container iceibank-agencia-2-1 Recreated
+ Container iceibank-agencia-2-1 Starting
+ Container iceibank-agencia-2-1 Started
+ Container iceibank-agencia-2-1 Waiting
+ Container iceibank-agencia-2-1 Healthy
+1c7b73a0e473a5913ead3a6e8348eb2654bba3894e9b4b9d69155e0361eed7d7
+Reinicio automatico desativado so para observar o bloqueio
+PONTO DE QUEDA observado: coordenador-antes-de-decidir
+$ docker compose stop --timeout 2 agencia-2
+Container iceibank-agencia-2-1 Stopping
+ Container iceibank-agencia-2-1 Stopped
+BLOQUEIO: {"soma_global": "17845", "reserva_global": "1000", "participacoes_preparadas": 2}
+SAQUE de 1000: HTTP 422; {'erro': 'Saldo insuficiente.'}
+Lideres vistos pelas agencias restantes: [1, 1]
+$ docker compose start agencia-2
+Container iceibank-rabbitmq-1 Waiting
+ Container iceibank-rabbitmq-1 Healthy
+ Container iceibank-agencia-2-1 Starting
+ Container iceibank-agencia-2-1 Started
+CLIENTE: {"http": 503, "corpo": {"erro": "Coordenador ou agencia de origem indisponivel. A transacao pode estar em recuperacao; consulte os saldos antes de repetir."}}
+TRANSACAO: 8ea5ec82-be75-451f-b390-5a2016e6652f
+DEPOIS: {"soma_global": "17845", "reserva_global": "0", "participacoes_preparadas": 0}
+SALDOS DO TESTE: ['1000', '0']
+OK: soma global preservada; nenhuma reserva ou participacao PREPARADA restante
+$ docker compose up -d --force-recreate --no-deps --wait agencia-2
+Container iceibank-agencia-2-1 Recreate
+ Container iceibank-agencia-2-1 Recreated
+ Container iceibank-agencia-2-1 Starting
+ Container iceibank-agencia-2-1 Started
+ Container iceibank-agencia-2-1 Waiting
+ Container iceibank-agencia-2-1 Healthy

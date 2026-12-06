@@ -1,0 +1,31 @@
+{
+  "cenario": 4,
+  "inicio": "2026-12-06T10:34:36-03:00",
+  "origem": 1659816,
+  "destino": 1659817,
+  "antes": {
+    "soma_global": "15845",
+    "reserva_global": "0",
+    "participacoes_preparadas": 0
+  },
+  "cliente": {
+    "http": 503,
+    "corpo": {
+      "erro": "Coordenador ou agencia de origem indisponivel. A transacao pode estar em recuperacao; consulte os saldos antes de repetir."
+    }
+  },
+  "txId": "d7ad0232-0097-4931-8467-3fc2fb732ba6",
+  "decisao": "COMMIT",
+  "depois": {
+    "soma_global": "15845",
+    "reserva_global": "0",
+    "participacoes_preparadas": 0
+  },
+  "saldos_teste": [
+    "900",
+    "100"
+  ],
+  "resolvida_por_consulta": false,
+  "aborto_presumido": false,
+  "sucesso": true
+}

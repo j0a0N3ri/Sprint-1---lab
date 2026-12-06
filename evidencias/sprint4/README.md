@@ -66,10 +66,36 @@ captura de um processo real caindo. Os testes em containers reiniciam de fato a 
 
 O teste em containers reinicia a líder depois de decisões concluídas e confere que elas
 continuam em disco. As quedas antes e depois da decisão usam encerramento controlado nos testes
-unitários; as quedas reais do processo e o bloqueio serão demonstrados na Parte D.
+unitários; as quedas reais do processo e o bloqueio estão registrados na Parte D.
 O registro manual da Parte B é histórico, anterior ao aborto presumido da coordenadora.
 
 Os prints `2pc-commit.png` e `2pc-abort.png` mostram janelas reais do Terminal revisando
 os registros dessa execução, com a data original e a data da captura (2026-12-06).
 Os eventos relevantes foram selecionados dos logs e ordenados por `horaParede` para leitura;
 as linhas originais completas continuam em `2pc-logs.txt`.
+
+
+## Parte D — Quedas reais, recuperação e bloqueio
+
+Para cada `N` de 1 a 5:
+
+- `falha-cenario-N.txt`: comandos e resultados da execução.
+- `falha-cenario-N.json`: IDs, resposta do cliente, decisão final, soma global e reservas.
+- `falha-cenario-N-logs.txt`: linhas dos containers referentes à transação e à queda.
+
+`falha-participante.png`, `falha-coordenador.png` e `bloqueio.png` são capturas reais do Terminal
+revisando esses registros, com data da execução e data da captura. As linhas relevantes foram
+ordenadas pelo horário para a revisão; os arquivos de logs mantêm as linhas originais.
+
+O cenário 2 registrou resolução por consulta. Nos cenários 3 e 5, a reentrega alcançou os
+participantes antes da próxima consulta; o aborto presumido e a liberação ficaram registrados.
+O cenário 4 recebeu 503 no cliente e terminou em COMMIT após o reinício da coordenadora.
+
+A primeira tentativa do cenário 5 foi mantida em `falha-cenario-5-inicial.*`: houve um erro
+no filtro do verificador e o saque respondeu 400 em vez de 422. O registro JSON também contém
+a recuperação após essa tentativa, com reservas zeradas. O teste corrigido passou e está nos
+arquivos sem o sufixo `inicial`. O resumo da suíte após o ajuste está em `testes-java-parte-d.txt`.
+
+Os testes conferem a soma de todas as contas em estados estáveis e durante o bloqueio. Eles não
+provam leitura global atômica durante a aplicação de COMMIT em processos separados.
+Para reproduzir: `python3 scripts/verificar-parte-d.py`.

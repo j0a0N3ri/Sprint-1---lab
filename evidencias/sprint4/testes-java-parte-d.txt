@@ -1,0 +1,5 @@
+2026-12-06T10:50:07-03:00
+Comando: ./mvnw test -q
+Resumo dos relatorios Surefire: {'tests': 66, 'failures': 0, 'errors': 0, 'skipped': 0}
+Inclui verificacao do HTTP 422 ao sacar dinheiro reservado apos reinicio.
+Os cinco cenarios de falha foram executados adicionalmente em containers reais.
