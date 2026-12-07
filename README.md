@@ -551,7 +551,8 @@ A continuidade está registrada em `checklist-frontend.json`, `checklist-flutter
 `checklist-rabbitmq.txt` e nos testes Java. O frontend fez login e transferências COMMIT/ABORT
 no navegador; o Flutter teve testes automatizados e análise estática, sem ensaio em aparelho físico.
 Os ajustes anteriores do app e do frontend foram revisados e incluídos na versão final.
-A suíte Flutter passou com seis testes, incluindo cache offline e atualização por outro cliente.
+A suíte Flutter passou com sete testes, incluindo cache offline, atualização por outro cliente
+e confirmação de operação durante a consulta automática de saldo.
 O histórico é incremental, mas está concentrado nas datas reais de trabalho; não simula três semanas.
 
 

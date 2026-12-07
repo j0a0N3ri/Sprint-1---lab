@@ -3,7 +3,13 @@
 Ainda falta conferir as instruções atuais do Canvas/portal: obrigatoriedade, duração,
 formato e local de envio do vídeo não foram confirmados. Este roteiro é uma proposta
 para 6–8 minutos se a atividade permitir; ajuste-o às regras do professor.
-Não foi gravado um vídeo de apresentação nesta sessão.
+Foi gravada uma demonstração sem narração de quatro minutos, disponível localmente em
+`build/video/iceibank-sprint4.mp4`. O arquivo está fora do Git e pode ser enviado no portal.
+Ele contém o frontend web e uma tomada válida do app Flutter no emulador Android,
+com transferência confirmada, saldo insuficiente e depósito sincronizado.
+As tentativas com travamentos e o ensaio do Flutter web não entraram no MP4 final.
+O roteiro de 6–8 minutos abaixo é uma proposta mais ampla de defesa técnica, não uma
+transcrição da gravação de quatro minutos.
 
 ## Antes de gravar
 

@@ -42,6 +42,7 @@ class Bank extends ChangeNotifier {
   int? leader;
   bool busy = false;
   bool _polling = false;
+  Completer<void>? _pollFinished;
   bool _closed = false;
   List<int> accounts = [];
   final Map<int, Json> cache = {};
@@ -169,6 +170,8 @@ class Bank extends ChangeNotifier {
   }
 
   Future<void> action(Future<void> Function() operation) async {
+    // Uma consulta em andamento nao deve descartar a confirmacao de um formulario.
+    if (busy && _polling) await _pollFinished?.future;
     if (busy || _closed) return;
     busy = true;
     notice = null;
@@ -263,7 +266,11 @@ class Bank extends ChangeNotifier {
         final result = await _call(
           id % 3,
           '/transferencias',
-          body: {'idOrigem': id, 'idDestino': destination, 'valor': cents / 100},
+          body: {
+            'idOrigem': id,
+            'idDestino': destination,
+            'valor': cents / 100,
+          },
           timeout: const Duration(seconds: 20),
         );
         notice = result['mensagem'] as String?;
@@ -357,6 +364,8 @@ class Bank extends ChangeNotifier {
   Future<void> poll() async {
     if (_polling || needsLogin || _closed) return;
     _polling = true;
+    final finished = Completer<void>();
+    _pollFinished = finished;
     try {
       final replies = await Future.wait(
         [0, 1, 2].map((id) async {
@@ -397,6 +406,7 @@ class Bank extends ChangeNotifier {
       }
     } finally {
       _polling = false;
+      finished.complete();
       if (!_closed) notifyListeners();
     }
   }

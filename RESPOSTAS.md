@@ -998,7 +998,7 @@ Os ZIPs contêm JARs em `lib/`; o `init.sh` configura runtime `java21`, handlers
 [empacotamento](https://docs.aws.amazon.com/lambda/latest/dg/java-package.html).
 
 Em 2026-12-06 passaram 70 testes Java do backend, 7 das Lambdas e, na revisão final,
-6 do Flutter. Os quatro testes adicionais verificam limpeza do cache de contas ausentes,
+7 do Flutter. Os quatro testes de cache verificam limpeza do cache de contas ausentes,
 preservação offline, operações pendentes e atualização do saldo alterado por outro cliente.
 A análise do Flutter não apontou problemas. O fluxo foi reexecutado no LocalStack real
 com as funções Java, incluindo duplicatas, lote parcial, API 200/404 e as duas quedas.
@@ -1116,3 +1116,12 @@ com os testes e a análise estática passando.
 O README contém o checklist com as evidências. As datas dos commits são reais; o histórico
 não foi distribuído artificialmente por três semanas. O uso de IA está declarado no início
 deste arquivo. A compreensão necessária para defender o trabalho depende da revisão pelo aluno.
+
+
+### Ajuste encontrado durante a gravação
+
+A confirmação de um formulário podia chegar enquanto o polling mantinha `busy=true` e
+ser descartada por `Bank.action`. A ação agora aguarda o término dessa consulta antes de
+verificar se pode executar. O teste `poll_action_test.dart` bloqueia a consulta, confirma
+um depósito nesse intervalo e verifica uma única aplicação após sua liberação.
+Os sete testes Flutter passaram e a análise estática não apontou problemas.

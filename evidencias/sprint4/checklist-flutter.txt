@@ -14,13 +14,14 @@ Got dependencies!
 10 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
 00:00 +0: loading /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/offline_test.dart
-00:00 +0: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/offline_test.dart: polling troca a líder, drena a fila e mostra o saldo real no 409
-00:00 +1: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/offline_test.dart: polling troca a líder, drena a fila e mostra o saldo real no 409
-00:00 +2: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/offline_test.dart: polling troca a líder, drena a fila e mostra o saldo real no 409
-00:00 +3: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/offline_test.dart: polling troca a líder, drena a fila e mostra o saldo real no 409
-00:00 +4: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/offline_test.dart: polling troca a líder, drena a fila e mostra o saldo real no 409
+00:00 +0: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/poll_action_test.dart: confirmacao de usuario aguarda consulta em vez de ser descartada
+00:00 +1: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/transferencia_test.dart: aguarda 2PC demorado e mostra aborto 422 sem enfileirar transferencia
+00:00 +2: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/transferencia_test.dart: aguarda 2PC demorado e mostra aborto 422 sem enfileirar transferencia
+00:00 +3: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/transferencia_test.dart: aguarda 2PC demorado e mostra aborto 422 sem enfileirar transferencia
+00:00 +4: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/transferencia_test.dart: aguarda 2PC demorado e mostra aborto 422 sem enfileirar transferencia
 00:00 +5: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/transferencia_test.dart: aguarda 2PC demorado e mostra aborto 422 sem enfileirar transferencia
-00:02 +6: All tests passed!
+00:00 +6: /Users/joaovitornerimoreira/Desktop/CC/02-puc/2026-2/iceibank/app_mobile/test/transferencia_test.dart: aguarda 2PC demorado e mostra aborto 422 sem enfileirar transferencia
+00:02 +7: All tests passed!
 
 Resolving dependencies...
 Downloading packages...
@@ -38,4 +39,4 @@ Got dependencies!
 10 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
 Analyzing app_mobile...
-No issues found! (ran in 3.4s)
+No issues found! (ran in 6.1s)
