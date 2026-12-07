@@ -565,3 +565,9 @@ O recebimento do push tem sua própria data no GitHub.
 A submissão no Canvas/portal e as regras de vídeo ainda dependem das instruções da atividade
 Sprint 4. O link dessa atividade não estava nos materiais disponíveis na conferência final.
 `ROTEIRO_VIDEO_SPRINT4.md` contém uma proposta de apresentação, sem afirmar que o vídeo é obrigatório.
+
+
+## Estudo e defesa
+
+[Plano de estudo da Sprint 4](PLANO_ESTUDO_SPRINT4.md): quatro horas em dois encontros,
+com leitura do código, exercícios, cenários de falha e perguntas para simular a defesa.
